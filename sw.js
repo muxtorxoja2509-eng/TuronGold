@@ -1,4 +1,4 @@
-const CACHE = "turon-gold-safari-v3.1.3";
+const CACHE = "turon-gold-safari-v3.1.4";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./qollanma.html", "./mobile/mobile.css", "./mobile/safari-bridge.js", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

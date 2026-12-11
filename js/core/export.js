@@ -47,10 +47,63 @@ async function pickAudio(rate, ch) {
   }
   return null;
 }
+function decoderSpecificInfo(description) {
+  const bytes = description instanceof ArrayBuffer
+    ? new Uint8Array(description)
+    : ArrayBuffer.isView(description)
+      ? new Uint8Array(description.buffer, description.byteOffset, description.byteLength)
+      : null;
+  if (!bytes?.length || bytes[0] !== 3) return null;
+  const parse = (data, start, end, depth = 0) => {
+    if (depth > 8) return null;
+    for (let p = start; p < end;) {
+      const tag = data[p++]; let size = 0, count = 0, byte;
+      do {
+        if (p >= end || count++ === 4) return null;
+        byte = data[p++];
+        size = size * 128 + (byte & 0x7f);
+      } while (byte & 0x80);
+      const stop = p + size;
+      if (stop > end) return null;
+      if (tag === 5) {
+        const payload = data.subarray(p, stop);
+        if (payload[0] === 3) return parse(payload, 0, payload.length, depth + 1);
+        return payload.length ? payload : null;
+      }
+      if (tag === 3) {
+        if (p + 3 > stop) return null;
+        const flags = data[p + 2];
+        p += 3;
+        if (flags & 0x80) p += 2;
+        if (flags & 0x40) { if (p >= stop) return null; p += 1 + data[p]; }
+        if (flags & 0x20) p += 2;
+      } else if (tag === 4) p += 13;
+      if (p > stop) return null;
+      const found = parse(data, p, stop, depth + 1);
+      if (found) return found;
+      p = stop;
+    }
+    return null;
+  };
+  return parse(bytes, 0, bytes.length);
+}
+function normalizeAudioMetadata(meta) {
+  const description = meta?.decoderConfig?.description;
+  const specific = decoderSpecificInfo(description);
+  const first = description instanceof ArrayBuffer
+    ? new Uint8Array(description)[0]
+    : ArrayBuffer.isView(description)
+      ? new Uint8Array(description.buffer, description.byteOffset, description.byteLength)[0]
+      : undefined;
+  if (first === 3 && !specific) throw new Error("AAC audio decoder ma'lumotini MP4 uchun o'qib bo'lmadi.");
+  if (!specific) return meta;
+  const copy = specific.slice();
+  return { ...meta, decoderConfig: { ...meta.decoderConfig, description: copy.buffer } };
+}
 // Ovozni video bilan birga, soniyama-soniya kodlaydi (fragmentli MP4 ikkala yo'lni ham navbat bilan kutadi)
 function audioFeeder(muxer, wav, au) {
   let err = null, pos = 0;
-  const enc = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, meta), error: e => { err = e; } });
+  const enc = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, normalizeAudioMetadata(meta)), error: e => { err = e; } });
   enc.configure(au.cfg);
   return {
     until(t) {   // t soniyagacha bo'lgan ovozni yuborish
