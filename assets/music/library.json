@@ -1,0 +1,252 @@
+[
+ {
+  "id": "ambient-horror-track-01",
+  "cat": "monster",
+  "title": "Ambient Horror Track 01",
+  "author": "cleytonkauffman",
+  "file": "monster/ambient-horror-track-01.mp3",
+  "dur": 48,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/ambient-horror-track-01"
+ },
+ {
+  "id": "horror-atmosphere",
+  "cat": "monster",
+  "title": "Horror Atmosphere",
+  "author": "subspaceaudio",
+  "file": "monster/horror-atmosphere.mp3",
+  "dur": 324,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/horror-atmosphere"
+ },
+ {
+  "id": "horror-loop",
+  "cat": "monster",
+  "title": "Horror Loop",
+  "author": "tinyworlds",
+  "file": "monster/horror-loop.mp3",
+  "dur": 183,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/horror-loop"
+ },
+ {
+  "id": "haunting-piano",
+  "cat": "monster",
+  "title": "Haunting piano",
+  "author": "emmama",
+  "file": "monster/haunting-piano.mp3",
+  "dur": 58,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/haunting-piano"
+ },
+ {
+  "id": "creepy",
+  "cat": "monster",
+  "title": "Creepy",
+  "author": "tokyogeisha",
+  "file": "monster/creepy.mp3",
+  "dur": 89,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/creepy"
+ },
+ {
+  "id": "dark-cavern-ambient",
+  "cat": "monster",
+  "title": "Dark Cavern Ambient",
+  "author": "paul-wortmann",
+  "file": "monster/dark-cavern-ambient.mp3",
+  "dur": 120,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/dark-cavern-ambient"
+ },
+ {
+  "id": "night-of-the-streets-horrorsuspense",
+  "cat": "monster",
+  "title": "Night of the Streets [Horror/Suspense]",
+  "author": "nene",
+  "file": "monster/night-of-the-streets-horrorsuspense.mp3",
+  "dur": 164,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/night-of-the-streets-horrorsuspense"
+ },
+ {
+  "id": "unsolved-investigation",
+  "cat": "monster",
+  "title": "Unsolved Investigation",
+  "author": "isaiah658",
+  "file": "monster/unsolved-investigation.mp3",
+  "dur": 48,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/unsolved-investigation"
+ },
+ {
+  "id": "the-9th-circle",
+  "cat": "monster",
+  "title": "The 9th Circle",
+  "author": "joth",
+  "file": "monster/the-9th-circle.mp3",
+  "dur": 171,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/the-9th-circle"
+ },
+ {
+  "id": "dark-intro",
+  "cat": "monster",
+  "title": "Dark Intro",
+  "author": "nikke",
+  "file": "monster/dark-intro.mp3",
+  "dur": 81,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/dark-intro"
+ },
+ {
+  "id": "dark-theme",
+  "cat": "monster",
+  "title": "Dark Theme",
+  "author": "jaggedstone",
+  "file": "monster/dark-theme.mp3",
+  "dur": 62,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/dark-theme"
+ },
+ {
+  "id": "spooky-action-loop-hallow-quest",
+  "cat": "monster",
+  "title": "Spooky Action Loop [\"Hallow Quest\"]",
+  "author": "zane-little-music",
+  "file": "monster/spooky-action-loop-hallow-quest.mp3",
+  "dur": 61,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/spooky-action-loop-hallow-quest"
+ },
+ {
+  "id": "hunter-class-lifeform",
+  "cat": "monster",
+  "title": "Hunter-class Lifeform",
+  "author": "vitalezzz",
+  "file": "monster/hunter-class-lifeform.mp3",
+  "dur": 149,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/hunter-class-lifeform"
+ },
+ {
+  "id": "happy-adventure-loop",
+  "cat": "quiz",
+  "title": "Happy Adventure (Loop)",
+  "author": "tinyworlds",
+  "file": "quiz/happy-adventure-loop.mp3",
+  "dur": 47,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/happy-adventure-loop"
+ },
+ {
+  "id": "feel-good-island",
+  "cat": "quiz",
+  "title": "Feel good island",
+  "author": "haeldb",
+  "file": "quiz/feel-good-island.mp3",
+  "dur": 113,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/feel-good-island"
+ },
+ {
+  "id": "summer-sunday",
+  "cat": "quiz",
+  "title": "Summer Sunday",
+  "author": "celestialghost8",
+  "file": "quiz/summer-sunday.mp3",
+  "dur": 64,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/summer-sunday"
+ },
+ {
+  "id": "rhythm-factory",
+  "cat": "quiz",
+  "title": "Rhythm Factory",
+  "author": "zane-little-music",
+  "file": "quiz/rhythm-factory.mp3",
+  "dur": 224,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/rhythm-factory"
+ },
+ {
+  "id": "winning-the-race",
+  "cat": "quiz",
+  "title": "Winning the Race",
+  "author": "section31",
+  "file": "quiz/winning-the-race.mp3",
+  "dur": 139,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/winning-the-race"
+ },
+ {
+  "id": "green-hills",
+  "cat": "quiz",
+  "title": "Green Hills",
+  "author": "igor-gundarev",
+  "file": "quiz/green-hills.mp3",
+  "dur": 104,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/green-hills"
+ },
+ {
+  "id": "apple-cider",
+  "cat": "quiz",
+  "title": "Apple Cider",
+  "author": "zane-little-music",
+  "file": "quiz/apple-cider.mp3",
+  "dur": 200,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/apple-cider"
+ },
+ {
+  "id": "space-cadet-training-montage",
+  "cat": "quiz",
+  "title": "Space Cadet Training Montage",
+  "author": "zane-little-music",
+  "file": "quiz/space-cadet-training-montage.mp3",
+  "dur": 73,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/space-cadet-training-montage"
+ },
+ {
+  "id": "the-charm-68",
+  "cat": "quiz",
+  "title": "The Charm 68",
+  "author": "cynicmusic",
+  "file": "quiz/the-charm-68.mp3",
+  "dur": 393,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/the-charm-68"
+ },
+ {
+  "id": "lasso-lady-seamless-loop",
+  "cat": "quiz",
+  "title": "Lasso Lady (seamless loop)",
+  "author": "congusbongus",
+  "file": "quiz/lasso-lady-seamless-loop.mp3",
+  "dur": 74,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/lasso-lady-seamless-loop"
+ },
+ {
+  "id": "it-takes-a-hero",
+  "cat": "quiz",
+  "title": "It Takes A Hero",
+  "author": "zane-little-music",
+  "file": "quiz/it-takes-a-hero.mp3",
+  "dur": 154,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/it-takes-a-hero"
+ },
+ {
+  "id": "shop-theme",
+  "cat": "quiz",
+  "title": "Shop Theme",
+  "author": "cleytonkauffman",
+  "file": "quiz/shop-theme.mp3",
+  "dur": 176,
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/shop-theme"
+ }
+]

@@ -1,0 +1,25 @@
+{
+  "name": "Turon Gold",
+  "short_name": "Turon Gold",
+  "description": "Quiz, Siluet va Hikoya videolarini iPhone Safari orqali yaratish ilovasi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#131021",
+  "theme_color": "#131021",
+  "icons": [
+    {
+      "src": "./icons/icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/apple-touch-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

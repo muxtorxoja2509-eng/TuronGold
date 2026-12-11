@@ -1,0 +1,763 @@
+/* Turon Gold — telefon (Android / iPhone) ko'rinishi.
+   Kompyuter interfeysi o'zgarmaydi; bu qoidalar faqat telefon ilovasida (html.mobile) ishlaydi. */
+html.mobile body { font-size: 14px; overflow: hidden; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+html.mobile { --nav-h: calc(62px + env(safe-area-inset-bottom)); }
+
+/* ---------- karkas: chap menyu → pastki menyu ---------- */
+html.mobile .shell { display: block; height: 100dvh; min-width: 0; }
+html.mobile .view { height: calc(100dvh - var(--nav-h)); padding-top: env(safe-area-inset-top); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+html.mobile body.studio-mode .view { height: 100dvh; }
+html.mobile .side { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; height: var(--nav-h); padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  flex-direction: row; align-items: center; justify-content: space-around; gap: 0; border-right: 0; border-top: 1px solid var(--line); }
+html.mobile .side-logo, html.mobile .follow, html.mobile .side-sep { display: none !important; }
+html.mobile .side-nav, html.mobile .side-bottom { flex-direction: row; flex: 4; justify-content: space-around; gap: 0; margin: 0; padding: 0; border: 0; }
+html.mobile .side-bottom { flex: 1; }
+html.mobile .side button[data-go] { flex-direction: column; justify-content: center; gap: 3px; height: 50px; min-width: 56px; padding: 0 4px; font-size: 10.5px; border-radius: 12px; }
+html.mobile .side button[data-go] span { display: block !important; white-space: nowrap; }
+html.mobile .side button[data-go] svg { width: 22px; height: 22px; }
+html.mobile .side button[data-go="create"] { color: var(--ink); background: linear-gradient(180deg, #ffd476, var(--accent-2)); border-color: transparent; }
+html.mobile .side button[data-go="create"].on { color: var(--ink); background: linear-gradient(180deg, #ffd476, var(--accent-2)); }
+html.mobile body.studio-mode .side { display: none; }
+
+/* ---------- sahifalar ---------- */
+html.mobile .page { padding: 14px 14px 28px; }
+html.mobile .page-head { flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+html.mobile .page-head h1 { font-size: 22px; }
+html.mobile h2.sec { margin: 20px 0 10px; font-size: 16px; }
+html.mobile .hero { height: auto; aspect-ratio: 16 / 9; border-radius: 16px; } /* rasm ramkaga aniq mos: kesilmaydi, cho‘zilmaydi */
+html.mobile .hero-text { left: 16px; bottom: 34px; gap: 8px; }
+html.mobile .hero-text h2 { font-size: 24px; }
+html.mobile .hero-dots { left: 16px; bottom: 14px; }
+html.mobile .hero-dots i, html.mobile .hero-dots button { width: 10px; } html.mobile .hero-dots i.on, html.mobile .hero-dots button.on { width: 18px; }
+html.mobile .hero-ctrl { display: none; }
+html.mobile .tpl-grid, html.mobile .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+html.mobile .tpl-meta { padding: 22px 9px 8px; } html.mobile .tpl-meta b { font-size: 13px; }
+html.mobile .proj-grid { grid-template-columns: 1fr; }
+html.mobile .create-actions { grid-template-columns: 1fr; }
+html.mobile .set-grid { grid-template-columns: 1fr; gap: 12px; }
+html.mobile .set-tabs { position: static; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; scrollbar-width: none; }
+html.mobile .set-tabs::-webkit-scrollbar { display: none; }
+html.mobile .set-tabs button { flex: none; height: 36px; border: 1px solid var(--line); border-radius: 20px; }
+html.mobile .set-tabs button.on { box-shadow: none; border-color: var(--accent); }
+html.mobile .flag-grid { grid-template-columns: repeat(2, 1fr); }
+html.mobile .te-grid, html.mobile .ext-grid, html.mobile .setup-grid, html.mobile .pw-choice, html.mobile .zm { grid-template-columns: 1fr; }
+html.mobile .pw-ais, html.mobile .stock-grid { grid-template-columns: repeat(2, 1fr); }
+html.mobile .stk-grid { grid-template-columns: repeat(3, 1fr); }
+html.mobile .style-grid, html.mobile .frame-grid, html.mobile .voice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.mobile .row { flex-wrap: wrap; }
+html.mobile .btn { min-height: 40px; }
+html.mobile .btn.sm { min-height: 36px; }
+html.mobile .input, html.mobile select.input { height: 44px; font-size: 16px; }   /* iPhone: 16px dan kichik bo'lsa ekran kattalashib ketadi */
+html.mobile textarea.input { font-size: 16px; }
+html.mobile .modal { place-items: end stretch; grid-template-columns: minmax(0, 1fr); overflow: hidden; max-width: 100vw; }
+html.mobile .modal-card { width: 100%; max-width: 100vw; box-sizing: border-box; overflow-x: hidden; max-height: 90dvh; border-radius: 20px 20px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+
+/* ---------- loyiha oynasi (qadamlar): tepa va pastki qator ---------- */
+html.mobile .qtop { grid-template-columns: 1fr auto; gap: 8px; padding: calc(6px + env(safe-area-inset-top)) 10px 6px; height: auto; min-height: 56px; }
+html.mobile .qtop > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+html.mobile .qtop > :nth-child(2)::-webkit-scrollbar { display: none; }
+html.mobile .qtop > :nth-child(3) { grid-column: 2; grid-row: 1; }
+html.mobile .qfoot { grid-template-columns: auto 1fr auto; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+html.mobile .qfoot > :nth-child(2) { font-size: 12px; text-align: center; }
+html.mobile .qcard { grid-template-columns: 1fr; }
+html.mobile .qopts { grid-template-columns: 1fr; }
+
+/* ---------- studiya / montaj / ko'rish oynalari: ustunlar ketma-ket pastga ---------- */
+html.mobile .studio, html.mobile .studio2, html.mobile .studio2.story2, html.mobile .montage, html.mobile .story-studio {
+  display: flex !important; flex-direction: column; height: auto !important; min-height: 0; overflow: visible; }
+html.mobile .studio > *, html.mobile .studio2 > *, html.mobile .montage > *, html.mobile .story-studio > * { min-height: 0; max-height: none; overflow: visible; width: auto !important; border-left: 0; border-right: 0; }
+/* tartib: ko'rish oynasi → bo'limlar qatori → kutubxona → sozlamalar → vaqt chizig'i */
+html.mobile .studio > .center, html.mobile .studio2 > .center, html.mobile .montage > .m-center, html.mobile .story-studio > .center { order: 1; height: calc(56.25vw + 120px); flex: none; }
+html.mobile .studio2.story2 > .center { height: calc(56.25vw + 90px); }
+html.mobile .studio > .rail, html.mobile .studio2 > .rail { order: 2; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 6px; gap: 4px; border-right: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); scrollbar-width: none; }
+html.mobile .rail::-webkit-scrollbar { display: none; }
+html.mobile .rail-btn { flex: none; min-width: 62px; }
+html.mobile .rail-btn.on::before { display: none; }
+html.mobile .rail-sep { display: none; }
+html.mobile .studio > .lib, html.mobile .studio2 > .lib { order: 3; height: 62dvh; flex: none; border-right: 0; }
+html.mobile .studio > .props, html.mobile .studio2 > .props, html.mobile .montage > .m-props, html.mobile .story-studio > .props { order: 4; }
+html.mobile .studio > .tl, html.mobile .studio2 > .stl, html.mobile .studio2 > .tl { order: 5; height: 230px; flex: none; }
+html.mobile .studio2 .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.mobile .props, html.mobile aside.props { width: 100% !important; max-height: none !important; overflow: visible !important; border-left: 0 !important; border-top: 1px solid var(--line); }
+html.mobile .tl-main { grid-template-columns: 96px 1fr; }
+html.mobile .stl-body { grid-template-columns: 72px minmax(0, 1fr); }
+html.mobile .m-tabs { grid-template-columns: repeat(6, minmax(52px, 1fr)); overflow-x: auto; }
+html.mobile .m-tabs button span { display: none; }
+html.mobile .transport, html.mobile .m-transport, html.mobile .stl-head { padding-left: 8px; padding-right: 8px; }
+html.mobile canvas { max-width: 100%; }
+
+/* ---------- Flow / Pinterest paneli ---------- */
+html.mobile .webpanel { top: 0; width: 100vw; padding-top: env(safe-area-inset-top); }
+html.mobile .menu-pop { right: auto; left: 0; max-width: 92vw; }
+html.mobile .toast { bottom: calc(var(--nav-h) + 10px); max-width: 92vw; }
+html.mobile .qtop > :first-child { min-width: 0; overflow: hidden; }
+html.mobile .qtop b, html.mobile .qtop strong, html.mobile .qtop h1, html.mobile .qtop h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 52vw; }
+/* hech narsa ekran enidan chiqib ketmasin */
+html.mobile .view, html.mobile .studio, html.mobile .studio2, html.mobile .montage, html.mobile .story-studio { max-width: 100vw; overflow-x: hidden; }
+html.mobile .studio > *, html.mobile .studio2 > *, html.mobile .montage > *, html.mobile .story-studio > * { max-width: 100vw; min-width: 0 !important; }
+html.mobile .center > *, html.mobile .m-center > * { max-width: 100%; min-width: 0; }
+/* loyiha oynasi: tepa panel balandligi o'zgaruvchan, qolgani tagida */
+html.mobile .qflow { height: 100dvh; grid-template-rows: auto minmax(0, 1fr); }
+html.mobile .qtop .crumb-name { width: 100%; font-size: 14px; }
+html.mobile .qtop .saved { display: none; }
+html.mobile .qbody-studio { overflow-y: auto; }
+html.mobile .qpage { padding: 14px 12px 24px; }
+html.mobile .step { white-space: nowrap; flex: none; }
+
+/* =====================================================================
+   Material Design 3 tamoyillari (Turon Gold ranglarida) — 2026-11-30
+   8px oraliq tizimi, barmoq uchun 48px tegish maydoni, M3 pastki menyu (faol "pill"),
+   bottom sheet oynalar, snackbar, bosilganda yengil javob, planshet/yotiq ekranga moslashish.
+   ===================================================================== */
+html.mobile { --m3-gap: 16px; --m3-r-sm: 12px; --m3-r-md: 16px; --m3-r-lg: 28px; --nav-h: calc(72px + env(safe-area-inset-bottom)); }
+html.mobile body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* --- tipografiya shkalasi --- */
+html.mobile .page-head h1 { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.01em; }
+html.mobile h2.sec { font-size: 18px; line-height: 24px; font-weight: 700; margin: 24px 0 12px; }
+html.mobile .page { padding: 16px var(--m3-gap) 32px; }
+html.mobile .muted, html.mobile .faint { line-height: 1.5; }
+
+/* --- pastki menyu: M3 navigation bar --- */
+html.mobile .side { height: var(--nav-h); padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+html.mobile .side button[data-go] { position: relative; height: 56px; min-width: 64px; gap: 4px; padding: 0; background: none !important; border: 0 !important; border-radius: 0; font-size: 11.5px; font-weight: 600; color: var(--muted); box-shadow: none !important; }
+html.mobile .side button[data-go] svg { position: relative; z-index: 1; width: 24px; height: 24px; }
+html.mobile .side button[data-go]::before { content: ""; position: absolute; top: 2px; left: 50%; width: 56px; height: 32px; translate: -50% 0; border-radius: 16px; background: transparent; transition: background .2s, width .2s; }
+html.mobile .side button[data-go].on { color: var(--text); }
+html.mobile .side button[data-go].on::before { background: color-mix(in srgb, var(--accent) 26%, transparent); width: 64px; }
+html.mobile .side button[data-go="create"], html.mobile .side button[data-go="create"].on { color: var(--text); background: none !important; }
+html.mobile .side button[data-go="create"]::before { background: linear-gradient(180deg, #ffd476, var(--accent-2)); width: 56px; }
+html.mobile .side button[data-go="create"] svg { color: var(--ink); }
+html.mobile .toast { left: var(--m3-gap); right: var(--m3-gap); translate: none; max-width: none; border-radius: 8px; padding: 14px 16px; bottom: calc(var(--nav-h) + 12px); box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+
+/* --- tegish maydonlari va tugmalar (ixcham, zamonaviy) --- */
+html.mobile .desk-only { display: none !important; }
+html.mobile .mob-only { display: inline !important; }
+html.mobile .btn { min-height: 40px; height: auto; border-radius: 11px; padding: 7px 14px; font-size: 13px; white-space: nowrap; text-align: center; }
+html.mobile .btn.sm { min-height: 36px; border-radius: 10px; padding: 6px 12px; font-size: 12.5px; }
+html.mobile .btn.xs { min-height: 30px; height: auto; border-radius: 8px; padding: 4px 10px; font-size: 11.5px; }
+html.mobile .icon-btn { width: 38px; height: 38px; border-radius: 11px; }
+html.mobile .icon-btn.sm { width: 32px; height: 32px; border-radius: 9px; }
+html.mobile .seg button { min-height: 36px; padding: 6px 12px; font-size: 12.5px; }
+html.mobile .input, html.mobile select.input { height: 44px; border-radius: var(--m3-r-sm); }
+html.mobile .rail-btn { min-height: 54px; border-radius: var(--m3-r-sm); }
+
+/* --- bosilganda javob (yengil siqilish) --- */
+html.mobile .btn, html.mobile .icon-btn, html.mobile .proj, html.mobile .rail-btn, html.mobile .step, html.mobile .seg button { transition: transform .12s ease, opacity .12s ease, background .2s; }
+html.mobile .btn:active, html.mobile .icon-btn:active, html.mobile .rail-btn:active, html.mobile .step:active, html.mobile .seg button:active { transform: scale(.96); }
+html.mobile .proj:active { transform: scale(.98); opacity: .92; }
+@media (prefers-reduced-motion: reduce) { html.mobile * { transition: none !important; animation-duration: 0s !important; } }
+
+/* --- kartalar: loyihalar 2 ustunda, ixcham --- */
+html.mobile .proj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html.mobile .proj { border-radius: var(--m3-r-md); }
+html.mobile .proj-cover { aspect-ratio: 16 / 9; }
+html.mobile .proj-body { padding: 10px 6px 10px 12px; gap: 2px; align-items: flex-start; }
+html.mobile .proj-body b { font-size: 13.5px; line-height: 18px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+html.mobile .proj-body small { font-size: 11.5px; line-height: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html.mobile .tpl-grid, html.mobile .topic-grid { gap: 12px; }
+
+/* --- oynalar: M3 bottom sheet --- */
+html.mobile .modal { background: rgba(6, 4, 14, .62); }
+html.mobile .modal-card { border-radius: var(--m3-r-lg) var(--m3-r-lg) 0 0; padding: 28px var(--m3-gap) calc(20px + env(safe-area-inset-bottom)); max-height: 88dvh; overflow-y: auto; position: relative; animation: m3-sheet .24s cubic-bezier(.2, 0, 0, 1); }
+html.mobile .modal-card::before { content: ""; position: absolute; top: 10px; left: 50%; width: 32px; height: 4px; translate: -50% 0; border-radius: 2px; background: var(--line); }
+@keyframes m3-sheet { from { transform: translateY(40px); opacity: .4; } }
+
+/* --- loyiha oynasi: qadamlar M3 "chip" ko'rinishida, nomlar kesilmaydi --- */
+html.mobile .steps { gap: 8px; background: none; border: 0; padding: 2px 0; }
+html.mobile .step { min-height: 40px; padding: 6px 14px 6px 8px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); }
+html.mobile .step.on { border-color: transparent; background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+html.mobile .qtop { gap: 8px 10px; padding: calc(8px + env(safe-area-inset-top)) var(--m3-gap) 8px; }
+html.mobile .qtop .btn.gold { min-height: 40px; }
+html.mobile .qfoot { padding: 12px var(--m3-gap) calc(12px + env(safe-area-inset-bottom)); }
+
+/* --- sozlamalar bo'limlari: M3 filter chip --- */
+html.mobile .set-tabs { gap: 8px; }
+html.mobile .set-tabs button { height: 40px; padding: 0 16px; border-radius: 20px; }
+html.mobile .set-tabs button.on { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+
+/* --- planshet va yotiq ekran: ko'proq ustun --- */
+@media (min-width: 600px) {
+  html.mobile { --m3-gap: 24px; }
+  html.mobile .tpl-grid, html.mobile .topic-grid, html.mobile .proj-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.mobile .style-grid, html.mobile .frame-grid, html.mobile .voice-grid, html.mobile .studio2 .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.mobile .modal { place-items: center; }
+  html.mobile .modal-card { width: min(560px, 92vw); border-radius: var(--m3-r-lg); }
+  html.mobile .modal-card::before { display: none; }
+  html.mobile .studio > .center, html.mobile .studio2 > .center, html.mobile .montage > .m-center, html.mobile .story-studio > .center { height: min(calc(56.25vw + 120px), 60dvh); }
+}
+@media (min-width: 900px) {
+  html.mobile .tpl-grid, html.mobile .topic-grid, html.mobile .proj-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.mobile .page { max-width: 1100px; margin: 0 auto; }
+}
+
+/* =====================================================================
+   Montaj oynalari (Monster, Comparison, Hikoya — .studio2) telefonda: bitta uzun sahifa emas, CapCut andozasi
+   (Quiz studiyasi .ed bilan bir xil, 2026-12-01): tepada ko'rish oynasi → o'rtada vaqt chizig'i/lenta →
+   pastda asboblar qatori. Asbob bosilsa uning paneli pastdan chiqadi (bottom sheet), fon yoki × bosilsa yopiladi.
+   ===================================================================== */
+html.mobile .qbody-studio:has(> .studio2) { overflow: hidden; }
+html.mobile .studio2, html.mobile .studio2.story2 { display: flex !important; flex-direction: column; height: 100% !important; overflow: hidden !important; }
+html.mobile .studio2 > .center { order: 1; flex: none; height: calc(56.25vw + 96px) !important; max-height: 48dvh; overflow: hidden !important; }
+html.mobile .studio2:not(:has(> .stl)):not(:has(> .tl)) > .center { flex: 1 1 auto; height: auto !important; max-height: none; overflow-y: auto !important; }
+html.mobile .studio2 > .stl, html.mobile .studio2 > .tl { order: 2; flex: 1 1 auto; height: auto !important; min-height: 150px; overflow: auto !important; border-top: 1px solid var(--line); }
+html.mobile .studio2 > .rail { order: 3; flex: none; flex-direction: row; overflow-x: auto; overflow-y: hidden !important; gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-bottom: 0; background: var(--side); }
+html.mobile .studio2 > .rail .rail-btn { flex: none; min-width: 64px; min-height: 56px; flex-direction: column; gap: 4px; font-size: 11px; }
+html.mobile .studio2 > .rail .rail-btn span { display: block; white-space: nowrap; }
+html.mobile .studio2 > .lib { position: fixed !important; left: 0; right: 0; bottom: 0; z-index: 70; order: 9; height: auto !important; max-height: 72dvh !important;
+  display: flex; flex-direction: column; overflow: hidden !important; background: var(--surface); border: 0; border-radius: 24px 24px 0 0;
+  box-shadow: 0 -10px 34px rgba(0, 0, 0, .5); transform: translateY(105%); transition: transform .24s cubic-bezier(.2, 0, 0, 1); visibility: hidden; }
+html.mobile .studio2 > .lib.open { transform: none; visibility: visible; }
+html.mobile .studio2 > .lib .lib-head { position: relative; padding: 22px 56px 8px 16px; }
+html.mobile .studio2 > .lib .lib-head::before { content: ""; position: absolute; top: 9px; left: 50%; width: 32px; height: 4px; translate: -50% 0; border-radius: 2px; background: var(--line); }
+html.mobile .studio2 > .lib .lib-body { flex: 1 1 auto; overflow-y: auto !important; -webkit-overflow-scrolling: touch; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+html.mobile .m-sheet-x { position: absolute; top: 14px; right: 12px; width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--line); background: var(--raised); color: var(--text); font-size: 22px; line-height: 1; }
+html.mobile .m-scrim { position: fixed; inset: 0; z-index: 69; background: rgba(6, 4, 14, .55); }
+html.mobile .m-scrim[hidden] { display: none; }
+@media (min-width: 600px) { html.mobile .studio2 > .lib { left: 50%; right: auto; width: min(560px, 96vw); translate: -50% 0; } }
+
+/* =====================================================================
+   2026-12-04: hech narsa ekrandan chiqib ketmasin — umumiy "suyuq" joylashuv.
+   Sabab: qatorlardagi maydonlar va tugma guruhlari (seg) siqilmasdi, bloklar 375px ekranda 560px+ bo'lib qolardi.
+   ===================================================================== */
+html.mobile .qbody, html.mobile .qpage, html.mobile .setup-grid > *, html.mobile .box, html.mobile .stack, html.mobile .field, html.mobile .grow,
+html.mobile .card, html.mobile .p-sec, html.mobile .te-grid > *, html.mobile .set-grid > * { min-width: 0; max-width: 100%; }
+html.mobile .row > .field, html.mobile .row > .grow { flex: 1 1 140px; }
+html.mobile .row > .field:has(> .seg) { flex-basis: 100%; }
+html.mobile .seg { display: flex; flex-wrap: wrap; gap: 4px; max-width: 100%; height: auto; }
+html.mobile .seg > button { flex: 1 0 auto; min-width: 0; white-space: nowrap; }
+html.mobile .input, html.mobile select, html.mobile textarea { max-width: 100%; min-width: 0; }
+html.mobile .qtools { flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+html.mobile .qtools > * { min-width: 0; max-width: 100%; }
+html.mobile .sub-chips, html.mobile .chips, html.mobile .row.wrap { flex-wrap: wrap; }
+html.mobile img, html.mobile video { max-width: 100%; }
+html.mobile table { display: block; max-width: 100%; overflow-x: auto; }
+html.mobile pre, html.mobile code { white-space: pre-wrap; word-break: break-word; }
+/* montaj: ijro qatori (vaqt, kadr, kattalashtirish, to'liq ekran) — telefonda ikki qatorga bo'linadi, hech narsa ekrandan chiqmaydi */
+html.mobile .stl-head, html.mobile .transport, html.mobile .m-transport { flex-wrap: wrap; row-gap: 6px; height: auto; min-height: 0; }
+html.mobile .stl-right, html.mobile .transport > :last-child { flex-wrap: wrap; justify-content: flex-end; min-width: 0; max-width: 100%; margin-left: auto; gap: 6px; }
+html.mobile .stl-head input[type="range"] { width: 72px; }
+html.mobile .stl-head .tc, html.mobile .transport .tc { white-space: nowrap; }
+/* qadamlar qatori: oxirgisi kesilib qolmasin — o'ng chetda yumshoq soya, aylantirish mumkinligi ko'rinadi */
+html.mobile .steps { scroll-padding-inline: 12px; padding-right: 12px; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+html.mobile .rail { -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent); }
+html.mobile .stl-right { flex: 1 0 100%; order: 2; flex-wrap: nowrap; justify-content: space-between; align-items: center; margin-left: 0; }
+html.mobile .stl-right .btn { min-height: 32px; padding: 0 10px; font-size: 12px; }
+html.mobile .stl-right input[type="range"] { flex: 1 1 60px; min-width: 40px; width: auto; }
+html.mobile .stl-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 8px; }
+html.mobile .stl-head .tp-mid { justify-self: end; }
+html.mobile .stl-head .stl-right { grid-column: 1 / -1; display: flex; }
+/* AI Animatsiya → «Yangi uslub» oynasi: telefonda jonli ko'rinish tepada (kichik), sozlamalar ostida aylanadi, tugmalar doim ko'rinadi */
+html.mobile .st-ed { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
+html.mobile .st-prev { order: -1; align-self: center; position: static; text-align: center; }
+html.mobile .st-prev canvas { height: 190px; width: auto; max-width: 100%; margin: 0 auto; }
+html.mobile .st-form { max-height: 40dvh; min-width: 0; flex: 1 1 auto; }
+html.mobile .st-grid { grid-template-columns: 1fr 1fr; }
+html.mobile .st-c { width: 52px; }
+html.mobile .row > .field:has(select) { flex-basis: 170px; }
+html.mobile .fcard-btns, html.mobile .qz-imgbtns { opacity: 1; }
+html.mobile .qtools {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+html.mobile .qtools > .row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+html.mobile .qtools > .row > .btn.gold { grid-column: 1 / -1; }
+html.mobile .qtools > .row:has(> :only-child) > * { grid-column: 1 / -1; }
+html.mobile .frame-grid, html.mobile .cd-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+html.mobile .qz-grid { grid-template-columns: 1fr; gap: 12px; }
+html.mobile .ig-card-gen {
+  width: 100%;
+  background: var(--wash);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  color: var(--accent-text);
+}
+html.mobile .qz-imgbtns .btn { padding: 4px 9px; font-size: 11.5px; }
+html.mobile .mtable td .input { min-width: 100px; }
+html.mobile .modal-card.ig-modal-card {
+  width: 100vw;
+  max-width: 100vw;
+  height: 92dvh;
+  max-height: 92dvh;
+  padding: 18px 14px calc(14px + env(safe-area-inset-bottom));
+  gap: 10px;
+}
+html.mobile .ig-head { gap: 8px; padding-right: 44px; position: relative; }
+html.mobile #igClose { position: absolute; top: 0; right: 0; }
+html.mobile .ig-tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+html.mobile .ig-tabs::-webkit-scrollbar { display: none; }
+html.mobile .ig-tab { white-space: nowrap; flex: 1 0 auto; justify-content: center; padding: 7px 10px; font-size: 12px; }
+html.mobile .ig-flow-left.ig-flow-mob { overflow-y: auto; gap: 10px; }
+html.mobile .ig-flow-mob .ig-jobs { max-height: 220px; }
+html.mobile .ig-jobs.ig-jobs-grid { grid-template-columns: 1fr; }
+html.mobile .ig-man-row { flex-wrap: wrap; }
+html.mobile .qtop { padding-bottom: 8px; }
+html.mobile .qfoot { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); gap: 8px; }
+html.mobile .qfoot .btn { min-height: 40px; padding: 6px 14px; }
+
+/* 3.1: tor ekranda shablon nomi va yo'nalish soni ustma-ust tushmasin; karusel nuqtalari kartadan chiqmasin */
+html.mobile .tpl-meta { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 1px; }
+html.mobile .tpl-meta b { line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html.mobile .tpl-meta small { font-size: 11px; white-space: nowrap; }
+html.mobile .hero-dots { right: 16px; overflow: hidden; flex-wrap: nowrap; }
+html.mobile .hero-dots i, html.mobile .hero-dots button { flex: 0 1 10px; min-width: 4px; }
+html.mobile .hero-dots i.on, html.mobile .hero-dots button.on { flex: 0 0 18px; }
+/* 3.1: muharrir (qflow) ekrandan chiqib ketmasin — yuqori bo'shliqni qtop o'zi beradi, view ikki marta bermaydi */
+html.mobile body.studio-mode .view { padding-top: 0; }
+html.mobile .view > .qflow { height: 100%; }
+
+/* ===== 3.1 telefon sayqali: ixcham sarlavha, bir qatorli tugmalar, kartalar orasida bo'shliq ===== */
+html.mobile .qtop { padding: calc(4px + env(safe-area-inset-top)) 12px 6px; gap: 6px 8px; min-height: 0; }
+html.mobile .qtop .btn { min-height: 36px; padding: 6px 12px; font-size: 13.5px; }
+html.mobile .crumb-topic { font-size: 11.5px; }
+html.mobile .qtop .crumb-name { font-size: 15px; font-weight: 700; min-height: 32px; }
+html.mobile .steps { gap: 6px; }
+html.mobile .step { min-height: 34px; padding: 4px 12px 4px 5px; gap: 6px; font-size: 13px; border-radius: 17px; }
+html.mobile .step b { width: 24px; height: 24px; font-size: 12px; }
+html.mobile .qpage { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+html.mobile .qpage > * { margin: 0; }
+html.mobile .qtools .row, html.mobile .qtools.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html.mobile .qtools .btn, html.mobile .qpage .row > .btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 42px; font-size: 13.5px; padding: 8px 10px; justify-content: center; }
+html.mobile .qtools .btn.gold { grid-column: 1 / -1; order: -1; }
+html.mobile .qfoot { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+html.mobile .qfoot .btn { min-height: 44px; font-size: 15px; }
+/* vaqt chizig'i: chapdagi yo'lak nomlari faqat belgi bilan — joy videoga qoladi */
+html.mobile .stl-labels { width: 44px; min-width: 44px; }
+html.mobile .stl-labels .stl-l { font-size: 0; justify-content: center; padding: 0; gap: 0; }
+html.mobile .stl-labels .stl-l svg { width: 18px; height: 18px; }
+/* savol turi kabi ko'p tanlovli tugmalar — tartibli 2 ustun */
+html.mobile .seg:has(> :nth-child(5)) { display: grid; grid-template-columns: 1fr 1fr; }
+
+/* =====================================================================
+   3.1 dizayn (docs/telefon-dizayn): qadamlar ixcham, montaj CapCut tartibida, tugmalar bir qatorda.
+   ===================================================================== */
+/* Qadamlar: har qadam raqami va nomi (Mavzu, Ssenariy, Kadrlar, Montaj…) doim ko'rinadi, tor ekranda gorizontal suriladi */
+html.mobile .steps { display: flex !important; gap: 6px; padding: 2px 0 4px; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent); }
+html.mobile .steps::-webkit-scrollbar { display: none; }
+html.mobile .step { flex: none; white-space: nowrap; min-height: 30px; padding: 3px 11px 3px 4px; gap: 5px; font-size: 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+html.mobile .step b { width: 22px; height: 22px; font-size: 11px; flex: none; display: grid; place-items: center; line-height: 1; }
+html.mobile .step.done:not(.on) { color: var(--text); border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); }
+html.mobile .step.done:not(.on) b { background: var(--raised); color: var(--accent); }
+html.mobile .step.on { color: var(--accent); font-weight: 600; border-color: transparent; background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+/* Montaj: video qolgan joyni oladi, vaqt chizig'i pastda qat'iy balandlikda (bo'sh joy qolmaydi) */
+html.mobile .studio2 > .center { flex: 1 1 auto; height: auto !important; max-height: none; min-height: 0; }
+html.mobile .studio2 > .stl, html.mobile .studio2 > .tl { flex: none; height: 232px !important; min-height: 0; }
+html.mobile .ed > .ed-center, html.mobile .ed.r916 > .ed-center { flex: 1 1 auto; height: auto; min-height: 0; }
+html.mobile .ed > .ed-tl { flex: none; height: 232px; min-height: 0; }
+/* Tugmalar bir qatorda: keraksiz 2-qatorga tushib ketmaydi */
+html.mobile .btn, html.mobile .seg > button, html.mobile .chip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.mobile .qtools .btn.gold { background: var(--raised); color: var(--text); box-shadow: none; border: 1px solid var(--line); } /* ekranda bitta oltin tugma — pastdagi «Davom etish» */
+/* Orqaga — Android'dagidek faqat strelka (44 dp), nom joyini egallamaydi */
+html.mobile .qtop-left > .btn.ghost:first-child { font-size: 0; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 0; justify-content: center; }
+html.mobile .qtop-left > .btn.ghost:first-child svg { width: 24px; height: 24px; }
+/* ---- Montaj — dizayndagi 05-ekran ---- */
+html.mobile .studio2 > .center { padding: 0 !important; background: #000; display: flex !important; flex-direction: column; }
+html.mobile .studio2 .stage-wrap { flex: 1 1 auto; min-height: 0; height: auto !important; border: 0 !important; border-radius: 0 !important; width: 100%; max-width: 100%; box-shadow: none; padding: 0 !important; }
+html.mobile .studio2 .stage { border-radius: 0 !important; border: 0 !important; }
+html.mobile .stl-head { display: flex !important; flex-wrap: nowrap; height: 52px; min-height: 52px; padding: 0 8px 0 16px; align-items: center; }
+html.mobile .stl-head .stl-right { display: none !important; }
+html.mobile .stl-head .tp-mid { margin-left: auto; display: flex; align-items: center; gap: 0; }
+html.mobile .stl-head .tp-mid > * { width: 48px; height: 48px; }
+html.mobile .stl-head .play { background: transparent !important; box-shadow: none !important; color: var(--text); }
+html.mobile .stl-head .time { font-size: 13px; white-space: nowrap; }
+html.mobile .stl-head .time .stl-all { color: var(--muted); }
+html.mobile .studio2 > .stl { height: 284px !important; } /* 52 boshqaruv + 232 vaqt chizig'i */
+html.mobile .qflow:has(.studio2, .ed) .qtop .btn.gold { min-height: 36px; height: 36px; padding: 0 16px; font-size: 14px; }
+/* ---- Yaratish — dizayndagi 02-ekran: faqat ikki yo'l, shablonlar Bosh sahifada ---- */
+html.mobile .page:has(> .create-actions) > h2.sec, html.mobile .page:has(> .create-actions) > .tpl-grid { display: none; }
+html.mobile .create-actions { display: flex !important; flex-direction: column; gap: 12px; }
+html.mobile .create-actions #cReady { order: -1; border-color: var(--accent) !important; }
+html.mobile .create-actions .ca-btn { border-radius: 24px; padding: 20px; align-items: flex-start; }
+html.mobile .page:has(> .create-actions) > .page-head p { display: none; }
+/* ---- Tashqi AI — dizayndagi 19: 3 ta logotipli kafel, nusxalash alohida qatorda ---- */
+html.mobile .pw-ais { grid-template-columns: repeat(3, 1fr); }
+html.mobile .pw-ai:not(.copy) { flex-direction: column; height: 84px; gap: 8px; font-size: 13px; border-radius: 16px; }
+html.mobile .pw-ai .pw-dot { width: 36px; height: 36px; }
+html.mobile .pw-ai.copy { grid-column: 1 / -1; height: 44px; }
+/* ---- API kalitlar — dizayndagi 22: har xizmat karta, kalit qatori ixcham, o'chirish o'ngda ---- */
+html.mobile .prov { border-radius: 16px; padding: 14px; }
+html.mobile .prov-head { display: flex; align-items: center; gap: 8px; }
+html.mobile .prov-head > div { flex: 1; min-width: 0; }
+html.mobile .prov-head small { display: block; }
+html.mobile .key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+html.mobile .key-row code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html.mobile .key-row [data-rm] { order: 9; margin-left: auto; width: 44px; height: 44px; color: #e88a8a; }
+html.mobile .key-row .btn { min-height: 32px; font-size: 12px; }
+html.mobile .prov > .row { flex-wrap: nowrap; gap: 8px; }
+html.mobile .prov > .row > .input { flex: 1 1 auto; min-width: 0; }
+html.mobile .prov > .row > [data-add] { flex: none; }
+html.mobile .qpage:has(#tAnimStyle) .setup-side { display: none; } /* AI Animatsiya: yo'nalish kartasi kerak emas */
+
+/* =====================================================================
+   3.1 dizayn — muharrir skeleti (dizayndagi 10–17): sarlavha 64 · qadamlar 44 · tekis mazmun · bitta oltin tugma 48
+   ===================================================================== */
+html.mobile .qtop .crumb-topic { font-size: 12px; font-weight: 500; }
+html.mobile .qtop .crumb-name { font-size: 17px; font-weight: 600; min-height: 0; }
+html.mobile .step.on { min-height: 30px; padding: 3px 11px 3px 4px; font-size: 12px; }
+html.mobile .step.on b { width: 22px; height: 22px; font-size: 11px; }
+html.mobile .step:not(.on) { width: auto; min-width: 0; height: auto; min-height: 30px; padding: 3px 10px 3px 4px; font-size: 12px; }
+html.mobile .step:not(.on) b { width: 22px; height: 22px; font-size: 11px; }
+/* Mazmun: qutichalar ichida quti yo'q — fon va bo'shliq bilan ajratiladi */
+html.mobile .qpage { padding: 16px 20px; gap: 16px; }
+html.mobile .qpage > .qtools, html.mobile .qpage > .box, html.mobile .setup-grid > .box { background: transparent; border: 0; box-shadow: none; padding: 0; }
+html.mobile .empty-state { border: 1px dashed var(--line) !important; background: transparent !important; border-radius: 16px; padding: 32px 20px !important; min-height: 0 !important; }
+/* Asboblar va qator tugmalari: bitta chiziqda, bir xil balandlik va simmetrik 2-ustunli tartib */
+html.mobile .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html.mobile .row > .btn, html.mobile .row > .input, html.mobile .row > select.input { height: 40px; min-height: 40px; }
+html.mobile .row > .btn.sm { height: 38px; min-height: 38px; }
+html.mobile .row > .btn.xs { height: 32px; min-height: 32px; }
+html.mobile .qtools { display: flex; flex-direction: column; gap: 10px; }
+html.mobile .qtools > .row { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; align-items: stretch; margin: 0; padding: 0; overflow: visible; }
+html.mobile .qtools > .row > .btn { width: 100%; min-height: 40px; height: 40px; border-radius: 11px; padding: 0 12px; font-size: 13px; justify-content: center; }
+html.mobile .qtools > .row > .btn.gold { grid-column: 1 / -1; order: -1; }
+html.mobile .qtools > .row:has(> :only-child) > * { grid-column: 1 / -1; }
+html.mobile .qtools > div:first-child { font-size: 13px; }
+/* Pastki qism: «Orqaga» yo'q (Android orqaga tugmasi bor), oltin tugma butun kenglikda */
+html.mobile .qfoot { display: flex !important; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); }
+html.mobile .qfoot > div:first-child:has(> .btn.ghost) { display: none; }
+html.mobile .qfoot > .qfoot-msg:empty { display: none; }
+html.mobile .qfoot > div:last-child { flex: 1; }
+html.mobile .qfoot > div:last-child > .btn { width: 100%; min-height: 48px; height: 48px; border-radius: 24px; justify-content: center; font-size: 15px; }
+/* Sahifa sarlavhalari (Bosh sahifa, Loyihalar, Sozlamalar): 24/600, izoh yo'q */
+html.mobile .page-head h1, html.mobile .page > h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.3px; }
+html.mobile .page-head p { display: none; }
+html.mobile .page { padding-left: 20px; padding-right: 20px; }
+/* Segmentlar butun kenglikda, tugmalar bitta qatorda sig'adi — so'zlar 2 qatorga bo'linmaydi */
+html.mobile .qpage .seg { display: flex !important; flex-wrap: wrap !important; gap: 4px; width: 100%; box-sizing: border-box; }
+html.mobile .qpage .seg:has(> :nth-child(5)) { display: flex !important; flex-wrap: wrap !important; }
+html.mobile .qpage .seg > button { flex: 1 0 auto; min-height: 38px; white-space: nowrap; }
+html.mobile .qpage .field > .input[type="number"], html.mobile .qpage .field > input.input { width: 100% !important; box-sizing: border-box; }
+html.mobile .sec-row .btn, html.mobile .page .btn.sm.ghost:has(svg):last-child { min-height: 36px; }
+html.mobile .hero-dots > :nth-child(n+9):not(.on) { display: none; } /* 30 ta slaydda nuqtalar qatori ixcham */
+
+/* =====================================================================
+   3.1 TELEFON SAHIFALARI (mobile-pages.js) — docs/telefon-dizayn bo'yicha noldan.
+   O'lchamlar: chet 20 · sarlavha 64 · bosish 48 · burchak 12/16/24 · matn 24/17/15/13/12
+   ===================================================================== */
+html.mobile .mp { min-height: 100%; display: flex; flex-direction: column; color: var(--text); }
+html.mobile .mp-top { height: 64px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 20px; }
+html.mobile .mp-top h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.3px; }
+html.mobile .mp-bar { height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px; }
+html.mobile .mp-bar h2 { margin: 0; font-size: 17px; font-weight: 600; }
+html.mobile .mp-ib { width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; color: var(--text); display: grid; place-items: center; }
+html.mobile .mp-ib svg { width: 24px; height: 24px; }
+html.mobile .mp-body { flex: 1; padding: 4px 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+html.mobile .mp-sec { margin: 12px 0 0; font-size: 17px; font-weight: 600; }
+html.mobile .mp-label { margin: 12px 0 0; font-size: 12px; font-weight: 500; letter-spacing: .4px; color: var(--muted); }
+html.mobile .mp-note { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
+html.mobile .mp-gold { height: 48px; padding: 0 24px; border: 0; border-radius: 24px; background: var(--accent); color: #191205; font-size: 15px; font-weight: 600; }
+html.mobile .mp-gold.sm { height: 40px; padding: 0 18px; font-size: 14px; }
+html.mobile .mp-link { align-self: center; min-height: 48px; padding: 0 16px; border: 0; background: none; color: var(--muted); font-size: 14px; text-decoration: underline; }
+/* Bosh sahifa slaydi: rasm o'z nisbatida (1472×384) to'liq ko'rinadi, yozuv rasm ostida */
+html.mobile .mp-hero { border-radius: 20px; overflow: hidden; background: var(--surface); }
+html.mobile .mp-hero-img { position: relative; aspect-ratio: 1472 / 384; background: #000; }
+html.mobile .mp-hero-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; }
+html.mobile .mp-hero-img img.on { opacity: 1; }
+html.mobile .mp-hero-txt { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+html.mobile .mp-hero-txt b { font-size: 20px; font-weight: 700; line-height: 26px; }
+html.mobile .mp-chip { height: 24px; padding: 0 10px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; }
+html.mobile .mp-hero-row { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+html.mobile .mp-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Shablonlar: 2 ustun, 12 dp oraliq, to'liq 16:9 nisbatda */
+html.mobile .mp-tpls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html.mobile .mp-tpl { position: relative; aspect-ratio: 16 / 9; height: auto; width: 100%; border: 0; border-radius: 16px; overflow: hidden; background: center / cover no-repeat var(--surface); padding: 0; text-align: left; color: #fff; }
+html.mobile .mp-tpl span { position: absolute; inset: auto 0 0 0; padding: 24px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.78)); display: flex; flex-direction: column; gap: 1px; }
+html.mobile .mp-tpl b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.mobile .mp-tpl small { font-size: 11.5px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Yaratish: ikki katta karta */
+html.mobile .mp-opt { border: 0; border-radius: 24px; background: var(--surface); padding: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; color: var(--text); }
+html.mobile .mp-opt.main { background: var(--raised); outline: 1px solid var(--accent); }
+html.mobile .mp-opt-ic { width: 44px; height: 44px; border-radius: 14px; background: var(--raised); color: var(--accent); display: grid; place-items: center; margin-bottom: 8px; }
+html.mobile .mp-opt.main .mp-opt-ic { background: var(--accent); color: #191205; }
+html.mobile .mp-opt b { font-size: 18px; font-weight: 600; }
+html.mobile .mp-opt small { font-size: 14px; line-height: 20px; color: var(--muted); }
+html.mobile .mp-steps { display: flex; gap: 6px; margin-top: 8px; }
+html.mobile .mp-steps i { font-style: normal; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--bg); font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; white-space: nowrap; }
+html.mobile .mp-mine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+html.mobile .mp-mine-it { position: relative; aspect-ratio: 16 / 9; height: auto; width: 100%; border: 0; border-radius: 12px; background: center / cover var(--surface); padding: 0; overflow: hidden; }
+html.mobile .mp-mine-it span { position: absolute; inset: auto 0 0 0; padding: 4px 8px; font-size: 11px; color: #fff; background: rgba(0,0,0,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+html.mobile .mp-mine-add { aspect-ratio: 16 / 9; height: auto; width: 100%; border-radius: 12px; border: 1px dashed var(--line); background: none; color: var(--muted); display: grid; place-items: center; }
+/* Loyihalar: filtr chiplari 34 dp, 2 ustunli to'r, 16:9 muqova */
+html.mobile .mp-chips { display: flex; gap: 8px; padding: 0 20px 12px; }
+html.mobile .mp-chips button { height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 500; white-space: nowrap; }
+html.mobile .mp-chips button.on { background: var(--text); color: var(--bg); }
+html.mobile .mp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+html.mobile .mp-card { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+html.mobile .mp-thumb { aspect-ratio: 16 / 9; height: auto; width: 100%; border: 0; border-radius: 12px; background: center / cover var(--surface); padding: 0; margin-bottom: 4px; display: grid; place-items: center; color: var(--muted); }
+html.mobile .mp-card b { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 32px; }
+html.mobile .mp-card small { font-size: 12px; color: var(--muted); }
+html.mobile .mp-card .mp-more { position: absolute; right: -8px; bottom: -6px; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); display: grid; place-items: center; }
+html.mobile .mp-card .mp-more svg { width: 18px; height: 18px; }
+html.mobile .mp-empty { margin-top: 15vh; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 0 20px; }
+html.mobile .mp-empty-ic { width: 72px; height: 72px; border-radius: 24px; background: var(--surface); color: var(--accent); display: grid; place-items: center; }
+html.mobile .mp-empty b { font-size: 20px; font-weight: 600; } html.mobile .mp-empty p { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
+/* Sozlamalar: guruhlangan ro'yxat, qator 56 dp */
+html.mobile .mp-list { border-radius: 18px; background: var(--surface); overflow: hidden; display: flex; flex-direction: column; }
+html.mobile .mp-row { min-height: 56px; border: 0; background: none; color: var(--text); padding: 8px 12px 8px 16px; display: flex; align-items: center; gap: 12px; text-align: left; }
+html.mobile .mp-row + .mp-row { border-top: 1px solid var(--line); }
+html.mobile .mp-row > span:not(.mp-row-ic):not(.mp-ok) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html.mobile .mp-row b { font-size: 15px; font-weight: 500; }
+html.mobile .mp-row small { font-size: 13px; color: var(--muted); white-space: nowrap; }
+html.mobile .mp-row > span small { white-space: normal; font-size: 12px; }
+html.mobile .mp-row > svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
+html.mobile .mp-row-ic { width: 32px; height: 32px; border-radius: 10px; background: var(--raised); color: var(--accent); display: grid; place-items: center; flex: none; }
+html.mobile .mp-row-ic svg { width: 18px; height: 18px; }
+html.mobile .mp-ok { color: var(--accent); display: grid; } html.mobile .mp-ok svg { width: 22px; height: 22px; }
+html.mobile .mp-sub > .stack, html.mobile .mp-sub > div { min-width: 0; }
+html.mobile .mp-sub h3:first-child { display: none; } /* sarlavha tepada bor — takrorlanmaydi */
+
+/* bosh sahifa slaydi: rasm butun kartani egallaydi, yozuv rasm ustida */
+html.mobile .mp-hero { position: relative; height: 216px; border-radius: 20px; overflow: hidden; background: #000; }
+html.mobile .mp-sl { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; }
+html.mobile .mp-sl.on { opacity: 1; }
+html.mobile .mp-sl i { position: absolute; inset: -24px; background: center/cover no-repeat; filter: blur(18px) brightness(.7) saturate(1.3); }
+html.mobile .mp-sl img { position: absolute; left: 0; top: 0; width: 100%; height: auto; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+html.mobile .mp-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(10,8,20,.85)); pointer-events: none; }
+html.mobile .mp-hero-txt { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 2; padding: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+html.mobile .mp-hero-txt b { font-size: 20px; font-weight: 800; line-height: 24px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+html.mobile .mp-hero .mp-count { position: absolute; right: 16px; bottom: 22px; z-index: 2; font-size: 12px; color: #fff; background: rgba(0,0,0,.45); padding: 3px 10px; border-radius: 12px; }
+
+/* slayd v2: blur yo'q — rasm karta balandligini to'ldiradi va sekin chapdan o'ngga suriladi, butun rasm ko'rinadi */
+html.mobile .mp-hero { height: 200px; }
+html.mobile .mp-sl img { left: 0; top: 0; height: 100%; width: auto; max-width: none; -webkit-mask-image: none; mask-image: none; }
+html.mobile .mp-sl.on img { animation: mpPan 6s ease-in-out both; }
+@keyframes mpPan { 0%, 8% { left: 0; transform: translateX(0); } 92%, 100% { left: 100%; transform: translateX(-100%); } }
+html.mobile .mp-hero::after { background: linear-gradient(rgba(10,8,20,0) 40%, rgba(10,8,20,.9)); }
+
+/* slayd v3: telefon rasmi (3:2) kartani to'ldiradi; faqat eski keng rasm suriladi */
+html.mobile .mp-sl img { width: 100%; height: 100%; object-fit: cover; }
+html.mobile .mp-sl.on img { animation: none; }
+html.mobile .mp-sl img.wide { width: auto; object-fit: initial; }
+html.mobile .mp-sl.on img.wide { animation: mpPan 6s ease-in-out both; }
+
+/* tanlash varag'i (select o'rniga) — dizayndagi pastki varaq */
+html.mobile .mp-sheet-bg { position: fixed; inset: 0; z-index: 9000; background: rgba(6,4,14,0); display: flex; align-items: flex-end; transition: background .18s; }
+html.mobile .mp-sheet-bg.in { background: rgba(6,4,14,.62); }
+html.mobile .mp-sheet { width: 100%; max-height: 72dvh; display: flex; flex-direction: column; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .2s cubic-bezier(.2,0,0,1); }
+html.mobile .mp-sheet-bg.in .mp-sheet { transform: none; }
+html.mobile .mp-grab { display: block; width: 32px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 12px; }
+html.mobile .mp-sheet h3 { font-size: 18px; font-weight: 600; margin: 0 4px 12px; }
+html.mobile .mp-sheet-q { height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--raised); color: var(--text); padding: 0 14px; font-size: 15px; margin-bottom: 8px; }
+html.mobile .mp-sheet-list { overflow-y: auto; display: flex; flex-direction: column; overscroll-behavior: contain; }
+html.mobile .mp-sheet-list button { min-height: 52px; border: 0; background: none; color: var(--text); font-size: 16px; text-align: left; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; }
+html.mobile .mp-sheet-list button span { flex: 1; }
+html.mobile .mp-sheet-list button.on { background: var(--wash); color: var(--accent-text); font-weight: 600; }
+html.mobile .mp-sheet-list button svg { width: 20px; height: 20px; }
+html.mobile .mp-sheet-list button:active { background: var(--raised); }
+/* select o'zi ham dizayndagi maydon kabi ko'rinsin */
+html.mobile select.input, html.mobile select { appearance: none; -webkit-appearance: none; min-height: 48px; border-radius: 12px; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23a59cc9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+
+/* eksport varag'i: sifat va FPS katta kartochkalar */
+html.mobile .ex-card h3 { font-size: 20px; margin: 0 0 4px; }
+html.mobile .ex-card .ex-l { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 16px 0 8px; }
+html.mobile .ex-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+html.mobile .ex-tiles button { min-height: 72px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--raised); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px; }
+html.mobile .ex-tiles button b { font-size: 18px; font-weight: 700; }
+html.mobile .ex-tiles button small { font-size: 11px; color: var(--muted); line-height: 1.2; text-align: center; }
+html.mobile .ex-tiles button.on { border-color: var(--accent); background: var(--wash); }
+html.mobile .ex-tiles button.on b { color: var(--accent-text); }
+html.mobile .ex-card .ex-cap { margin-top: 12px; }
+html.mobile .ex-act { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+html.mobile .ex-act .btn { width: 100%; min-height: 52px; font-size: 16px; border-radius: 26px; justify-content: center; }
+html.mobile .ex-act .btn.ghost { min-height: 44px; }
+/* sifat endi eksport varag'ida tanlanadi */
+html.mobile #mQ, html.mobile .p-sec:has(> #mQ) { display: none !important; }
+
+/* barcha oynalar (dialoglar) — dizayndagi pastki varaq, tugmalar bo'yiga, vertikal ekranga mos */
+html.mobile .modal-card { width: 100vw; max-width: 100vw; border-radius: 24px 24px 0 0; }
+html.mobile .modal-card h3 { font-size: 20px; font-weight: 600; margin: 0 0 8px; }
+html.mobile .modal-card .row { flex-wrap: wrap; }
+html.mobile .modal-card .row > * { min-width: 0; }
+html.mobile .modal-card .field { width: 100%; }
+html.mobile .modal-card input.input, html.mobile .modal-card textarea.input { min-height: 48px; border-radius: 12px; font-size: 16px; }
+html.mobile .modal-actions { display: flex; flex-direction: column-reverse; gap: 8px; margin-top: 16px; }
+html.mobile .modal-actions .btn { width: 100%; min-height: 50px; border-radius: 25px; justify-content: center; font-size: 16px; margin: 0; }
+html.mobile .modal-card .seg { flex-wrap: wrap; }
+html.mobile .modal-card .seg button { min-height: 44px; flex: 1 1 30%; }
+html.mobile .modal-card table { display: block; overflow-x: auto; }
+@media (orientation: landscape) and (min-width: 700px) { html.mobile .modal-actions { flex-direction: row; justify-content: flex-end; } html.mobile .modal-actions .btn { width: auto; } }
+
+/* kuchsiz telefonlar: og'ir effektlar o'chiriladi — tezroq va silliqroq */
+html.mobile .side { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); }
+html.mobile *, html.mobile *::before, html.mobile *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.mobile .mp-card, html.mobile .mp-tpl, html.mobile .proj { content-visibility: auto; contain-intrinsic-size: auto 200px; }
+html.mobile .mp-tpl { box-shadow: none; }
+html.mobile img { image-rendering: auto; }
+@media (prefers-reduced-motion: reduce) { html.mobile *, html.mobile *::before, html.mobile *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ===== Montaj (dizayn 05): tepada ✕ · sifat · Eksport; ostida vaqt va ↶ ▶ ↷ ⛶; yo'laklarda faqat belgi ===== */
+html.mobile .exp-top { display: flex; align-items: center; gap: 8px; }
+html.mobile .exp-top .hist, html.mobile .exp-top #mFmt { display: none !important; }
+html.mobile .m-qual { height: 32px; padding: 0 12px; border-radius: 16px; border: 0; background: var(--surface); color: var(--muted); font-size: 13px; }
+html.mobile #mExp { height: 36px; min-height: 36px; border-radius: 18px; padding: 0 16px; font-size: 14px; font-weight: 600; }
+html.mobile #mExp svg { display: none; }
+html.mobile .ed-transport { display: flex; align-items: center; height: 52px; padding: 0 8px 0 16px; gap: 2px; }
+html.mobile .ed-transport .time { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); }
+html.mobile .ed-transport .time b { color: var(--text); font-weight: 600; }
+html.mobile .ed-transport .tp-mid { margin-left: auto; display: flex; align-items: center; gap: 0; }
+html.mobile .ed-transport #pPrev, html.mobile .ed-transport #pNext, html.mobile .ed-transport #frLbl { display: none; }
+html.mobile .ed-transport .tp-mid > button { width: 44px; height: 44px; display: grid; place-items: center; background: transparent; border: 0; color: var(--muted); }
+html.mobile .ed-transport .tp-mid > button:disabled { opacity: .35; }
+html.mobile .ed-transport .play { width: 48px !important; height: 48px !important; background: transparent !important; box-shadow: none !important; color: var(--text) !important; }
+html.mobile .ed-transport .play svg { width: 26px; height: 26px; }
+html.mobile .ed-transport .tp-end { display: flex; align-items: center; }
+html.mobile .ed-transport #pFull { width: 44px; height: 44px; color: var(--muted); }
+html.mobile .tl2-heads > div { font-size: 0 !important; justify-content: center; }
+html.mobile .tl2-heads > div svg { width: 16px; height: 16px; color: var(--muted); }
+html.mobile .ed .tl2 { grid-template-columns: 36px minmax(0, 1fr); }
+html.mobile .ed .tl2 { grid-template-columns: 36px minmax(0, 1fr) !important; }
+html.mobile .ed .ed-center { flex: 1 1 auto !important; min-height: 0; display: flex; flex-direction: column; background: #000; }
+html.mobile .ed .stage-wrap { flex: 1 1 auto; min-height: 0; height: auto !important; background: #000; padding: 0; }
+html.mobile .ed .stage { border-radius: 0; box-shadow: none; }
+html.mobile .ed .ed-transport { background: var(--bg); flex: none; }
+html.mobile .ed .ed-tl { flex: 0 0 auto !important; height: auto !important; max-height: 46dvh; }
+html.mobile .ed .tl2 { flex: none; height: 200px; }
+html.mobile .qflow:has(.ed) .crumb { display: none; }
+/* qadam sahifalari (dizayn 10–17): bo'lim nomlari kichik, katta harf; ✕ va ixcham sarlavha */
+html.mobile .qbody .field > label, html.mobile .qbody .p-sec > h4, html.mobile .qbody .sec-t { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+html.mobile .ed .ed-center { padding: 0 !important; }
+/* Mavzu (dizayn 25): rasm uslubi matni va qahramonlar «Qo'shimcha» ostida; o'ng tomondagi muqova yashirin */
+html.mobile .m-only { display: inline-flex !important; }
+html.mobile .qpage .field:has(#tStyle), html.mobile .qpage .m-more { display: none; }
+html.mobile .qpage.show-more .field:has(#tStyle), html.mobile .qpage.show-more .m-more { display: flex; }
+html.mobile #tMore { width: 100%; justify-content: center; min-height: 44px; }
+html.mobile .setup-side .setup-cover { display: none; }
+html.mobile .qflow:has(.studio2) .crumb { display: none; }
+html.mobile .m-qual.m-only { display: inline-flex !important; align-items: center; }
+/* segment tugmalari: matn 1 qatorda turadi, keraksiz 2 qatorga bo'linmaydi */
+html.mobile .qbody .seg button { white-space: nowrap; line-height: 1.2; min-height: 40px; padding: 6px 12px; font-size: 12.5px; flex: 1 0 auto; }
+html.mobile .qbody .seg button svg { display: none; }
+/* Kadrlar (dizayn 14): ro'yxat — chapda kichik rasm, o'ngda «N-kadr» va matn */
+html.mobile .frame-grid { display: flex !important; flex-direction: column; gap: 0; }
+html.mobile .frame-grid .fcard { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-areas: "img meta" "img pr"; gap: 2px 12px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
+html.mobile .frame-grid .fimg { grid-area: img; width: 112px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; align-self: start; }
+html.mobile .frame-grid .fimg img { width: 100%; height: 100%; object-fit: cover; }
+html.mobile .frame-grid .fmeta { grid-area: meta; font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; padding: 0; }
+html.mobile .frame-grid .fprompt { grid-area: pr; font-size: 12px; padding: 0; }
+html.mobile .frame-grid .fcard-btns { transform: scale(.85); transform-origin: top left; }
+
+/* ===== Ro'yxat qadami (Comparison / Monster / Animatsiya): tugmalar tartibli tekislangan, jadval → kartochkalar ===== */
+html.mobile .sf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+html.mobile .sf-row > .btn { width: 100%; height: 40px; min-height: 40px; padding: 0 10px; justify-content: center; border-radius: 11px; }
+html.mobile .sf-row:has(> :only-child) > .btn { grid-column: 1 / -1; }
+html.mobile .sf-body > .btn { min-height: 44px; height: 44px; width: 100%; justify-content: center; border-radius: 12px; }
+html.mobile .studio-import-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+html.mobile .studio-import-buttons > .btn { width: 100%; height: 38px; min-height: 38px; justify-content: center; }
+html.mobile .studio-import-buttons > .btn.gold { grid-column: 1 / -1; }
+html.mobile .frame-grid .fcard { grid-template-columns: 112px minmax(0, 1fr); gap: 4px 12px; }
+html.mobile .frame-grid .fcard .row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; grid-column: 1 / -1; margin-top: 6px; }
+html.mobile .frame-grid .fcard .row::-webkit-scrollbar { display: none; }
+html.mobile .frame-grid .fcard .row > .btn { flex: 1 0 auto; height: 32px; min-height: 32px; }
+html.mobile .qpage:has(> .mtable), html.mobile .qpage .mtable { max-width: 100%; }
+html.mobile .mtable { display: block; width: 100%; border: 0; background: none; }
+html.mobile .mtable thead { display: none; }
+html.mobile .mtable tbody { display: flex; flex-direction: column; gap: 10px; }
+html.mobile .mtable tr { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+html.mobile .mtable td { display: block; padding: 0; border: 0; min-width: 0; }
+html.mobile .mtable td .input { width: 100% !important; min-width: 0; height: 40px; }
+html.mobile .mtable td:first-child { align-self: center; width: 26px; height: 26px; border-radius: 13px; background: var(--wash); color: var(--accent-text); font-weight: 700; font-size: 12.5px; display: grid; place-items: center; }
+html.mobile .mtable td:last-child { display: flex; gap: 6px; justify-content: flex-end; align-self: center; }
+/* Comparison: # · Sarlavha · tugmalar / Nishon / Izoh / Rasm uchun */
+html.mobile .cd-table tr { grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: "n t a" "b b b" "d d d" "p p p"; }
+html.mobile .cd-table td:nth-child(1) { grid-area: n; }
+html.mobile .cd-table td:nth-child(2) { grid-area: b; }
+html.mobile .cd-table td:nth-child(3) { grid-area: t; }
+html.mobile .cd-table td:nth-child(4) { grid-area: d; }
+html.mobile .cd-table td:nth-child(5) { grid-area: p; }
+html.mobile .cd-table td:nth-child(6) { grid-area: a; }
+/* Monster: # · Nomi · o'chirish / Balandlik · Turi */
+html.mobile .mn-table tr { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "n m m a" "h h k k"; }
+html.mobile .mn-table td:nth-child(1) { grid-area: n; }
+html.mobile .mn-table td:nth-child(2) { grid-area: m; }
+html.mobile .mn-table td:nth-child(3) { grid-area: h; }
+html.mobile .mn-table td:nth-child(4) { grid-area: k; }
+html.mobile .mn-table td:nth-child(5) { grid-area: a; }
+
+/* AI Animatsiya 3 qadam — telefon */
+html.mobile .sf-row > .btn { flex: 1 1 auto; min-height: 44px; justify-content: center; }
+html.mobile .sf-row > .btn.sm { flex: 1 1 40%; min-height: 40px; }
+html.mobile .sf-body > .btn { min-height: 48px; width: 100%; justify-content: center; }
+html.mobile .qpage:has(#stFlow) .setup-side { display: none; }
+
+/* ===== Montaj lentasi — CapCut kabi: oq chiziq markazda turadi, lenta barmoq bilan suriladi ===== */
+html.mobile .capcut .stl-body { position: relative; }
+html.mobile .capcut .stl-scroll { display: flex; overscroll-behavior-x: contain; scrollbar-width: none; }
+html.mobile .capcut .stl-scroll::-webkit-scrollbar { display: none; }
+html.mobile .capcut .stl-inner { flex: none; min-width: 0; margin-left: var(--half, 50%); }
+html.mobile .capcut .stl-scroll::after { content: ""; flex: none; width: var(--half, 50%); }
+html.mobile .capcut .stl-ph { display: none; }
+html.mobile .capcut .stl-center { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; border-radius: 1px; box-shadow: 0 0 6px rgba(255,255,255,.55); z-index: 6; pointer-events: none; }
+html.mobile .capcut .stl-center::before { content: ""; position: absolute; left: -5px; top: -1px; width: 12px; height: 12px; border-radius: 6px; background: #fff; }
+html.mobile .capcut .stl-body, html.mobile .stl-body { grid-template-columns: 44px minmax(0, 1fr); }
+html.mobile .tl2.capcut { position: relative; }
+html.mobile .tl2.capcut .tl2-scroll { display: flex; overscroll-behavior-x: contain; scrollbar-width: none; }
+html.mobile .tl2.capcut .tl2-scroll::-webkit-scrollbar { display: none; }
+html.mobile .tl2.capcut .tl2-inner { flex: none; min-width: 0; margin-left: var(--half, 50%); }
+html.mobile .tl2.capcut .tl2-scroll::after { content: ""; flex: none; width: var(--half, 50%); }
+html.mobile .tl2.capcut .tl2-head { display: none; }
+html.mobile .tl2-center { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; border-radius: 1px; box-shadow: 0 0 6px rgba(255,255,255,.55); z-index: 6; pointer-events: none; }
+html.mobile .tl2-center::before { content: ""; position: absolute; left: -5px; top: -1px; width: 12px; height: 12px; border-radius: 6px; background: #fff; }
+/* Monster / Comparison: CapCut lentasi (core/capstrip.js) */
+html.mobile .qz-strip.cap-strip { position: relative; display: block; overflow: visible; padding: 0; height: 84px; flex: none; }
+html.mobile .cap-strip .cs-scroll { display: flex; overflow-x: auto; overflow-y: hidden; height: 100%; scrollbar-width: none; overscroll-behavior-x: contain; }
+html.mobile .cap-strip .cs-scroll::-webkit-scrollbar { display: none; }
+html.mobile .cap-strip .cs-inner { position: relative; flex: none; height: 100%; margin-left: var(--half, 50%); }
+html.mobile .cap-strip .cs-scroll::after { content: ""; flex: none; width: var(--half, 50%); }
+html.mobile .cap-strip .cs-ruler { position: absolute; left: 0; right: 0; top: 0; height: 22px; }
+html.mobile .cap-strip .cs-ruler span { position: absolute; top: 4px; font-size: 10.5px; color: var(--muted); padding-left: 4px; border-left: 1px solid var(--line); line-height: 14px; }
+html.mobile .cap-strip .cs-clip { position: absolute; top: 28px; bottom: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised) center / cover; padding: 0; color: #fff; text-align: left; }
+html.mobile .cap-strip .cs-clip b { position: absolute; left: 6px; top: 4px; font-size: 12px; text-shadow: 0 1px 3px #000; }
+html.mobile .cap-strip .cs-center { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; border-radius: 1px; box-shadow: 0 0 6px rgba(255,255,255,.55); z-index: 3; pointer-events: none; }
+html.mobile .cap-strip .cs-center::before { content: ""; position: absolute; left: -5px; top: -1px; width: 12px; height: 12px; border-radius: 6px; background: #fff; }
+html.mobile .progress-row:has(+ .cap-strip) { display: none; }
+
+/* ===== Eksport — CapCut kabi to'liq ekran ===== */
+html.mobile .render-dock.rd-phone { inset: 0; right: 0; bottom: 0; width: auto; border: 0; border-radius: 0; z-index: 900; display: flex; flex-direction: column; padding: calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom)); background: #0b0a12; box-shadow: none; }
+html.mobile .rd-phone .rd-head { order: -1; }
+html.mobile .rd-phone .rd-head b { font-size: 15px; }
+html.mobile .rd-phone .rd-head [data-rd="min"] { font-size: 22px; width: 40px; height: 40px; }
+html.mobile .rd-phone .rd-big { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 0; }
+html.mobile .rd-phone .rd-prev { position: relative; display: grid; place-items: center; width: min(78vw, 320px); aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: #000; }
+html.mobile .rd-phone .rd-prev canvas { max-width: 100%; max-height: 100%; opacity: .45; filter: saturate(.8); }
+html.mobile .rd-phone .rd-pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 54px; font-weight: 800; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
+html.mobile .rd-phone.done .rd-pct { color: #22c55e; font-size: 72px; }
+html.mobile .rd-phone.done .rd-prev canvas { opacity: .7; }
+html.mobile .rd-phone .rd-note { margin: 0; color: var(--muted); font-size: 13.5px; text-align: center; }
+html.mobile .rd-phone .rd-step { text-align: center; font-size: 13px; margin: 8px 0; }
+html.mobile .rd-phone .progress { height: 6px; border-radius: 3px; }
+html.mobile .rd-phone .rd-act { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 16px; }
+html.mobile .rd-phone .rd-act .btn { min-height: 50px; font-size: 15px; justify-content: center; border-radius: 14px; }
+html.mobile .rd-phone .rd-act .icon-btn[data-rd="x"] { align-self: center; width: auto; padding: 0 22px; height: 44px; font-size: 0; }
+html.mobile .rd-phone .rd-act .icon-btn[data-rd="x"]::after { content: "Yopish"; font-size: 15px; }
+/* kichraytirilgan holat: tepada kichik tasma, dastur bilan ishlash mumkin */
+html.mobile .render-dock.rd-phone.mini { inset: auto 12px auto 12px; top: calc(8px + env(safe-area-inset-top)); bottom: auto; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--accent); background: var(--surface); }
+html.mobile .rd-phone.mini .rd-big { display: none; }
+
+/* FlowCraft 1-ga-1 dialog — telefon ekrani uchun bitta vertikal oyna (o'ng/chapga surilmaydi) */
+html.mobile .modal-card.fc-dialog-card { width: 100%; max-width: 100vw; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; padding: 24px 14px calc(18px + env(safe-area-inset-bottom)); }
+html.mobile .fc-steps-card,
+html.mobile .fc-speed-card,
+html.mobile .fc-frames-sec { max-width: 100%; min-width: 0; box-sizing: border-box; }
+html.mobile .fc-step-row { gap: 8px; }
+html.mobile .fc-step-label { min-width: 0; font-size: 12.5px; }
+html.mobile .fc-step-val { flex: 1; min-width: 0; max-width: none; font-size: 12px; overflow-wrap: anywhere; word-break: break-word; text-align: right; }
+html.mobile .fc-speed-head { flex-wrap: wrap; gap: 6px; }
+html.mobile .fc-speed-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.mobile .fc-speed-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html.mobile .fc-chip-btn { min-width: 0; padding: 8px 6px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.mobile .fc-actions-row { flex-direction: column-reverse; align-items: stretch; }
+html.mobile .fc-actions-right { width: 100%; justify-content: stretch; }
+html.mobile .fc-actions-right .fc-btn, html.mobile .fc-actions-row > .fc-btn { flex: 1 0 auto; justify-content: center; white-space: nowrap; }
+html.mobile .fc-frame-item { flex-wrap: wrap; }

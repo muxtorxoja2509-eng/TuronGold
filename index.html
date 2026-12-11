@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: http:; img-src * data: blob:; media-src * data: blob:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src * data: blob:; worker-src 'self' blob:; frame-src 'self' https:">
+<title>Turon Gold</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Turon Gold">
+  <meta name="theme-color" content="#131021">
+  <link rel="icon" type="image/png" href="./icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./mobile/mobile.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/quiz.css">
+<link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/animation-studio.css">
+</head>
+<body data-mode="dark">
+<div class="shell" id="shell">
+  <aside class="side" id="side">
+    <div class="side-logo"><img src="./assets/brand/logo.png" alt="Turon Gold"></div>
+    <nav class="side-nav">
+      <button data-go="home"><i data-i="home"></i><span data-t="Bosh sahifa">Bosh sahifa</span></button>
+      <button data-go="projects"><i data-i="folder"></i><span data-t="Loyihalarim">Loyihalarim</span></button>
+      <button data-go="create"><i data-i="plus"></i><span data-t="Yaratish">Yaratish</span></button>
+      <button data-go="tutorials"><i data-i="tv"></i><span data-t="Darsliklar">Darsliklar</span></button>
+    </nav>
+    <div class="side-bottom">
+      <div class="follow" id="follow">
+        <div class="follow-pop" id="followPop">
+          <a data-social="telegram"><i data-i="telegram"></i><span>Telegram</span></a>
+          <a data-social="instagram"><i data-i="instagram"></i><span>Instagram</span></a>
+          <a data-social="youtube"><i data-i="youtube"></i><span>YouTube</span></a>
+        </div>
+      </div>
+      <div class="side-sep"></div>
+      <button data-go="settings"><i data-i="gear"></i><span data-t="Sozlamalar">Sozlamalar</span></button>
+    </div>
+  </aside>
+  <main class="view" id="view"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+<div class="modal" id="modal" hidden><div class="modal-card" id="modalCard"></div></div>
+
+<script src="vendor/mp4-muxer.js"></script>
+<script>window.TURON_VERSION = "3.1.1";</script>
+  <script type="module" src="./mobile/safari-bridge.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

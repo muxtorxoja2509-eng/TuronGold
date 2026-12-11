@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Turon Gold — iPhone Safari orqali o'rnatish qo'llanmasi</title>
+  <style>
+    :root { --bg:#131021; --card:#1b1730; --line:rgba(255,255,255,.1); --gold:#f5c451; --text:#f4f2ff; --muted:#b8b2d8; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:24px 16px 56px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    .wrap { max-width:680px; margin:0 auto; display:grid; gap:16px; }
+    .hero { display:flex; align-items:center; gap:14px; padding:18px; border-radius:18px; background:var(--card); border:1px solid rgba(245,196,81,.35); }
+    .hero img { width:60px; height:60px; border-radius:14px; }
+    h1 { margin:0; font-size:20px; }
+    h2 { margin:0 0 10px; font-size:16px; color:var(--gold); }
+    .sub { margin:4px 0 0; color:var(--muted); font-size:13px; }
+    .card { padding:18px; border-radius:16px; background:var(--card); border:1px solid var(--line); }
+    ol, ul { margin:0; padding-left:20px; display:grid; gap:8px; }
+    code { background:rgba(255,255,255,.08); padding:2px 6px; border-radius:6px; font-size:13px; color:#ffe08a; }
+    .note { padding:14px; border-radius:12px; background:rgba(245,196,81,.08); border:1px solid rgba(245,196,81,.28); font-size:13.5px; }
+    .btn { display:inline-block; margin-top:8px; padding:12px 18px; border-radius:12px; background:var(--gold); color:#191407; font-weight:700; text-decoration:none; text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <img src="./icons/apple-touch-icon.png" alt="Turon Gold">
+      <div>
+        <h1>Turon Gold 3.1.1 — iPhone (Safari)</h1>
+        <p class="sub">App Store va kompyutersiz Bosh ekranga o'rnatish qo'llanmasi</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>Muhim:</b> iPhone Safari «Fayllar» (<code>file://</code>) ichidagi papkani Bosh ekranga ilova qilib o'rnata olmaydi. Shu sabab ZIP ichidagi fayllarni avval istalgan <code>https://</code> manzilga chiqaring, so'ng o'sha havolani Safari'da oching.
+    </div>
+
+    <div class="card">
+      <h2>1-bosqich: ZIP faylni HTTPS havolaga joylash</h2>
+      <ul>
+        <li><b>Netlify Drop (eng oson):</b> Arxivdan chiqarilgan papkani <code>app.netlify.com/drop</code> sahifasiga tashlang — darhol tayyor <code>https://...</code> havola olasiz.</li>
+        <li><b>Alwaysdata / shaxsiy hosting:</b> ZIP ichidagi barcha fayl va papkalarni hostingdagi <code>www/</code> papkasiga yuklang.</li>
+        <li><b>GitHub Pages:</b> Repozitoriyga yuklab <code>Settings → Pages</code> ni yoqing.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>2-bosqich: Safari orqali iPhone Bosh ekraniga o'rnatish</h2>
+      <ol>
+        <li><code>https://...</code> havolani aynan <b>Safari</b> brauzerida oching (Telegram ichida ochilsa, pastki o'ngdagi Safari belgisini bosing).</li>
+        <li>Pastki panel markazidagi <b>Ulashish (Share ⬆️)</b> tugmasini bosing.</li>
+        <li>Menyudan pastga surib <b>«Bosh ekranga qo'shish»</b> (<i>Add to Home Screen</i> / <i>На экран «Домой»</i>) ni tanlang.</li>
+        <li>Yuqori o'ng burchakdagi <b>«Qo'shish» (Add)</b> tugmasini bosing.</li>
+        <li>Bosh ekranda <b>Turon Gold</b> ilovasi paydo bo'ladi — 7 kunda o'chib ketmaydi!</li>
+      </ol>
+      <a class="btn" href="./index.html">Ilovani ochish</a>
+    </div>
+
+    <div class="card">
+      <h2>Video saqlash va eslatmalar</h2>
+      <ul>
+        <li>Video tayyor bo'lgach <b>Ulashish → Videoni saqlash</b> (<i>Save Video</i>) ni bossangiz video iPhone Galereyasiga (<i>Photos</i>) tushadi.</li>
+        <li>Loyihalar va API kalitlar Safari'ning <code>IndexedDB</code> xotirasida saqlanadi.</li>
+        <li>Google Flow avtomat oynasi Safari cheklovi sabab faqat Android/PC ilovada mavjud; Safari'da rasmlarni AI API (Gemini/OpenAI), Pexels/Pixabay yoki Galereyadan yuklash orqali ishlatishingiz mumkin.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+TURON GOLD (3.1.1) — iPHONE SAFARI ORQALI O'RNATISH QO'LLANMASI
+=====================================================================
+
+Bu arxiv iPhone'ga App Store va Sideloadly/kompyutersiz, to'g'ridan-to'g'ri
+Safari ("Bosh ekranga qo'shish") orqali o'rnatiladigan veb-ilova (PWA) shaklida
+tayyorlangan. Sideloadly kabi 7 kunda o'chib ketmaydi.
+
+MUHIM QOIDA:
+iPhone Safari oddiy papka (file://) ichidan "Bosh ekranga qo'shish" ilovasi
+sifatida o'rnatishga ruxsat bermaydi — bu arxivdagi fayllarni bir marta
+HTTPS (https://...) manzilga chiqarib qo'yish kifoya.
+
+1-BOSQICH: ARXIVNI HTTPS HAVOLAGA JOYLASH (1 DAQIQA)
+Quyidagi 3 ta bepul usuldan birini tanlang:
+
+  A) Netlify Drop (eng oson, bepul):
+     1. Arxivni kompyuter yoki telefonda bitta papkaga chiqaring.
+     2. Brauzerda https://app.netlify.com/drop sahifasini oching.
+     3. Papkani sahifaga tashlang — darhol tayyor https://...netlify.app
+        havolasini beradi.
+
+  B) Alwaysdata / Shaxsiy hosting:
+     1. Hosting boshqaruv panelida (yoki File Manager/SFTP da) www/ papkasiga
+        ZIP ichidagi barcha fayllarni (index.html, manifest.webmanifest,
+        sw.js, icons/, js/, css/, assets/, mobile/) joylang.
+     2. Brauzerda https://sizning-domeningiz.uz/ havolasini oching.
+
+  C) GitHub Pages (bepul):
+     1. Yangi GitHub repozitoriy ochib, shu fayllarni yuklang.
+     2. Settings -> Pages bo'limidan main branchni yoqing.
+
+2-BOSQICH: iPHONE SAFARI ORQALI BOSH EKRANGA O'RNATISH
+1. Tayyor https://... havolani iPhone'da aynan SAFARI brauzerida oching
+   (Telegram ichidagi oynada ochsangiz, pastki o'ngdagi Safari belgisini
+   bosib Safari'ga o'tkazing).
+2. Ekran pastidagi markaziy ULASHISH (Share — tepaga qaragan strelka)
+   tugmasini bosing.
+3. Ochilgan menyuni pastga surib:
+   "Bosh ekranga qo'shish" (Add to Home Screen / На экран «Домой») ni bosing.
+4. Yuqori o'ng burchakdagi "Qo'shish" (Add) tugmasini bosing.
+5. Endi iPhone Bosh ekranida Turon Gold belgisi paydo bo'ladi — to'liq
+   ekranda mustaqil ilova bo'lib ishlaydi va 7 kunda o'chmaydi.
+
+VIDEONI GALEREYAGA SAQLASH VA MUHIM ESLATMALAR:
+- Video eksporti tugagach "Ulashish -> Videoni saqlash" (Save Video) ni
+  bossangiz video to'g'ridan-to'g'ri iPhone Photos (Galereya) ga tushadi.
+- Loyihalar va API kalitlar brauzerning IndexedDB xotirasida saqlanadi;
+  aktivatsiya @Turongold_bot orqali olinadigan kalit (TG31-...) bilan ishlaydi.
+- Safari cheklovi sabab Google Flow avtomat WebView oynasi faqat Android
+  yoki kompyuter dasturida ishlaydi; Safari versiyada rasmlarni AI API
+  (Gemini / OpenAI), Pexels / Pixabay yoki galereyadan yuklab ishlatishingiz
+  mumkin.

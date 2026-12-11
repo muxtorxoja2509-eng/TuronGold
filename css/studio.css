@@ -1,0 +1,102 @@
+/* =====================================================================
+   Turon Gold — montaj oynasi joylashuvi (.ed). Ranglar avvalgidek (binafsha + oltin, base.css) — egasi qarori 2026-11-30.
+   Masofalar: 4 · 8 · 12 · 16 · 24 px. Burchaklar: 8 (element) / 12 (panel).
+   ===================================================================== */
+body { --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --r1: 8px; --r2: 12px; }
+
+/* =====================================================================
+   Montaj oynasi (.ed) — kompyuter: chap asboblar · markaz ko'rish · o'ng sozlamalar · pastda vaqt chizig'i
+   ===================================================================== */
+.qbody-studio:has(.ed) { display: block; }
+.ed { height: 100%; display: grid; grid-template-columns: 64px 280px minmax(360px, 1fr) 320px; grid-template-rows: minmax(0, 1fr) 236px;
+  grid-template-areas: "rail lib center insp" "rail tl tl tl"; background: var(--bg); }
+.ed > .rail { grid-area: rail; padding: var(--s2) 6px; gap: var(--s1); background: var(--side); }
+.ed > .rail .rail-btn { min-height: 56px; border-radius: var(--r1); font-size: 10.5px; }
+.ed > .rail .rail-btn.on { background: var(--raised); color: var(--text); }
+.ed > .rail .rail-btn.on svg { color: var(--accent); }
+.ed > .lib { grid-area: lib; background: var(--surface); border-right: 1px solid var(--line); }
+.ed > .ed-center { grid-area: center; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--s3) var(--s3) var(--s2); }
+.ed-center .stage-wrap { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; }
+.ed-center .stage { border-radius: var(--r1); overflow: hidden; box-shadow: 0 8px 32px rgba(0, 0, 0, .5); }
+.ed-center .safe-9x16 { position: absolute; inset: 0; pointer-events: none; }
+.ed-transport { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s2); padding-top: var(--s2); }
+.ed-transport .time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; } .ed-transport .time b { color: var(--text); }
+.ed-transport .tp-mid { display: flex; align-items: center; gap: var(--s2); }
+.ed-transport .tp-end { justify-self: end; display: flex; gap: var(--s1); align-items: center; color: var(--muted); font-size: 12px; }
+.ed-transport .play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--ink); display: grid; place-items: center; }
+
+/* o'ng panel — sozlamalar (tanlanganga qarab) */
+.ed > .ed-insp { grid-area: insp; background: var(--surface); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.insp-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); min-height: 52px; }
+.insp-head h3 { margin: 0; font-size: 14px; font-weight: 700; } .insp-head small { color: var(--muted); font-weight: 500; }
+.insp-body { flex: 1; overflow-y: auto; padding: var(--s3) var(--s4) var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.insp-body .field { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.insp-body .field > label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.insp-body textarea.input { min-height: 72px; resize: vertical; }
+.opt-row { display: grid; grid-template-columns: 28px 1fr; gap: var(--s2); align-items: center; }
+.opt-row .ok-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); background: transparent; padding: 0; }
+.opt-row .ok-dot.on { border-color: var(--ok); background: radial-gradient(circle, var(--ok) 0 45%, transparent 50%); }
+.insp-img { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r1); background: var(--raised) center / cover no-repeat; border: 1px solid var(--line); }
+.insp-img:empty::after { content: "Rasm yo'q"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); font-size: 12px; }
+
+/* pastki qism — aqlli asboblar paneli + vaqt chizig'i */
+.ed > .ed-tl { grid-area: tl; display: flex; flex-direction: column; min-height: 0; background: var(--surface); border-top: 1px solid var(--line); }
+.ctx-bar { display: flex; align-items: center; gap: var(--s1); padding: 6px var(--s3); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; flex: none; min-height: 48px; }
+.ctx-bar::-webkit-scrollbar { display: none; }
+.ctx-bar .ctx-lbl { font-size: 12px; color: var(--muted); font-weight: 600; padding-right: var(--s2); margin-right: var(--s1); border-right: 1px solid var(--line); white-space: nowrap; }
+.ctx-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 var(--s3); border: 0; border-radius: var(--r1); background: transparent; color: var(--text); font-weight: 600; font-size: 12.5px; white-space: nowrap; flex: none; }
+.ctx-btn:hover:not(:disabled) { background: var(--raised); }
+.ctx-btn svg { width: 16px; height: 16px; color: var(--muted); }
+.ctx-btn.danger, .ctx-btn.danger svg { color: var(--bad); }
+.ctx-btn.on { background: var(--wash); } .ctx-btn.on svg { color: var(--accent); }
+.ctx-sp { flex: 1; min-width: var(--s2); }
+.tl2 { flex: 1; min-height: 0; display: grid; grid-template-columns: 92px minmax(0, 1fr); overflow: hidden; }
+.tl2-heads { display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--side); }
+.tl2-heads > div { height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 var(--s2); font-size: 11.5px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); }
+.tl2-heads > div:first-child { height: 24px; }
+.tl2-heads svg { width: 14px; height: 14px; }
+.tl2-scroll { overflow-x: auto; overflow-y: hidden; position: relative; }
+.tl2-inner { position: relative; min-width: 100%; }
+.tl2-ruler { height: 24px; position: relative; border-bottom: 1px solid var(--line); cursor: pointer; }
+.tl2-ruler i { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); font-style: normal; font-size: 10px; color: var(--faint); padding: 5px 0 0 4px; }
+.tl2-track { height: 36px; position: relative; border-bottom: 1px solid var(--line); }
+.tl2-clip { position: absolute; top: 4px; bottom: 4px; border-radius: 6px; border: 1px solid transparent; padding: 0 8px; display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; font-size: 11.5px; font-weight: 600; color: #fff; cursor: pointer; background: var(--c, var(--t-scene)) center / cover no-repeat; }
+.tl2-clip::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--c, var(--t-scene)) 92%, transparent), color-mix(in srgb, var(--c, var(--t-scene)) 55%, transparent)); }
+.tl2-clip > * { position: relative; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.tl2-clip.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tl2-clip.thin { padding: 0; justify-content: center; }
+.tl2-mark { position: absolute; top: 10px; width: 6px; height: 16px; border-radius: 2px; background: var(--t-sfx); translate: -50% 0; opacity: .85; }
+.tl2-head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); pointer-events: none; z-index: 3; }
+.tl2-head::before { content: ""; position: absolute; top: 0; left: -5px; border: 6px solid transparent; border-top-color: var(--accent); }
+.tl2-zoom { display: flex; gap: 2px; }
+
+/* ---------------------------------------------------------------------
+   Telefon (Android / iPhone): Top Bar → Preview → Timeline → Toolbar; asboblar va sozlamalar — pastdan chiquvchi panel
+   --------------------------------------------------------------------- */
+html.mobile .ed, html.mobile .ed.qz-ed { display: flex !important; flex-direction: column; height: 100%; }
+html.mobile .ed > .rail { display: none; }
+html.mobile .ed > .ed-center { order: 1; flex: none; height: calc(56.25vw + 64px); padding: var(--s2) var(--s2) 0; }
+html.mobile .ed.r916 > .ed-center { height: 52dvh; }
+html.mobile .ed > .ed-tl { order: 2; flex: 1; min-height: 190px; border-top: 1px solid var(--line); display: flex; flex-direction: column-reverse; }
+html.mobile .ed .ctx-bar { min-height: 64px; padding: var(--s1) var(--s2) calc(var(--s1) + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-bottom: 0; background: var(--side); gap: 2px; }
+html.mobile .ed .ctx-bar .ctx-lbl { display: none; }
+html.mobile .ed .ctx-btn { flex-direction: column; justify-content: center; gap: 4px; height: 56px; min-width: 64px; padding: 0 var(--s1); font-size: 11px; font-weight: 600; }
+html.mobile .ed .ctx-btn svg { width: 22px; height: 22px; }
+html.mobile .ed .ctx-sp { display: none; }
+html.mobile .ed .tl2 { grid-template-columns: 64px minmax(0, 1fr); }
+html.mobile .ed .tl2-heads > div { font-size: 10.5px; padding: 0 6px; }
+html.mobile .ed > .lib, html.mobile .ed > .ed-insp { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; max-height: 72dvh; border: 0; border-radius: 24px 24px 0 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, .6); transform: translateY(105%); transition: transform .24s cubic-bezier(.2, 0, 0, 1); display: flex; flex-direction: column; height: auto !important; order: 9; }
+html.mobile .ed > .lib.open, html.mobile .ed > .ed-insp.open { transform: none; }
+html.mobile .ed > .lib .lib-body, html.mobile .ed > .ed-insp .insp-body { overflow-y: auto; padding-bottom: calc(var(--s4) + env(safe-area-inset-bottom)); }
+html.mobile .sheet-x { display: inline-grid !important; }
+.sheet-x { display: none !important; }
+.ed-scrim { position: fixed; inset: 0; z-index: 69; background: rgba(0, 0, 0, .5); }
+.ed-scrim[hidden] { display: none; }
+html.mobile .ed-transport { padding-top: 6px; } html.mobile .ed-transport .play { width: 44px; height: 44px; }
+
+/* top bar: Undo/Redo va format */
+.exp-top .hist { display: flex; gap: 2px; margin-right: var(--s1); }
+.exp-top .hist .icon-btn:disabled { opacity: .3; }
+html.mobile .exp-top .seg.sm#mQ { display: none; }
+@media (max-width: 1250px) { .ed { grid-template-columns: 64px 250px minmax(320px, 1fr) 280px; } }
