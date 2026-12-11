@@ -394,33 +394,38 @@ const downloadBlob = (blob, name) => {
   setTimeout(() => a.remove(), 1500);
   return u;
 };
-async function shareExportedVideo(urlOrName) {
-  const entry = exportedBlobs.get(urlOrName) || [...exportedBlobs.values()].pop();
-  if (!entry) return "error";
-  const durationOk = await new Promise(resolve => {
+function readVideoDuration(blob, expectedDuration) {
+  return new Promise((resolve, reject) => {
     const video = document.createElement("video");
-    const u = URL.createObjectURL(entry.blob);
+    const u = URL.createObjectURL(blob);
     let done = false;
-    const finish = ok => {
+    const finish = (error, duration) => {
       if (done) return;
       done = true;
+      clearTimeout(timer);
       video.removeAttribute("src");
       video.load();
       URL.revokeObjectURL(u);
-      resolve(ok);
+      if (error) reject(error);
+      else resolve(duration);
     };
+    const timer = setTimeout(() => finish(new Error("MP4 davomiyligini tekshirib bo'lmadi.")), 5000);
     video.preload = "metadata";
     video.onloadedmetadata = () => {
-      const expected = Number(entry.expectedDuration);
-      const validDuration = Number.isFinite(video.duration) && video.duration > 1;
-      const expectedOk = !Number.isFinite(expected) || expected <= 0 || Math.abs(video.duration - expected) <= 1.5;
-      finish(validDuration && expectedOk);
+      const duration = video.duration;
+      if (!Number.isFinite(duration) || duration <= 1) return finish(new Error("MP4 video davomiyligi noto'g'ri."));
+      if (Number.isFinite(expectedDuration) && expectedDuration > 0 && Math.abs(duration - expectedDuration) > 1.5) {
+        return finish(new Error(`MP4 video to'liq yozilmadi: ${duration.toFixed(1)} / ${expectedDuration.toFixed(1)} s.`));
+      }
+      finish(null, duration);
     };
-    video.onerror = () => finish(false);
+    video.onerror = () => finish(new Error("MP4 video iPhone brauzerida ochilmadi."));
     video.src = u;
-    setTimeout(() => finish(false), 5000);
   });
-  if (!durationOk) return "error";
+}
+async function shareExportedVideo(urlOrName) {
+  const entry = exportedBlobs.get(urlOrName) || [...exportedBlobs.values()].pop();
+  if (!entry) return "error";
   try {
     const file = new File([entry.blob], entry.name, { type: "video/mp4" });
     if (navigator.canShare?.({ files: [file] })) {
@@ -725,6 +730,10 @@ window.turon = {
   export: {
     canPatch: true,
     pick: async name => safeName(name || "turon-video") + ".mp4",
+    info: url => {
+      const entry = exportedBlobs.get(url);
+      return entry ? { name: entry.name, size: entry.blob.size, duration: entry.duration } : null;
+    },
     openStream: async (name, expectedDuration) => {
       let chunks = [];
       const outName = uniq(safeName(name || "turon-video.mp4"));
@@ -771,9 +780,10 @@ window.turon = {
           if (!parts.length) throw new Error("Yakuniy MP4 fayli bo'sh.");
           const blob = new Blob(parts, { type: "video/mp4" });
           if (blob.size < 1000) throw new Error("Yakuniy MP4 fayli to'liq yozilmadi.");
+          const duration = await readVideoDuration(blob, Number(expectedDuration));
           chunks = [];
           const u = URL.createObjectURL(blob);
-          exportedBlobs.set(u, { blob, name: outName, expectedDuration: Number(expectedDuration) });
+          exportedBlobs.set(u, { blob, name: outName, duration });
           return u;
         },
         abort() { chunks = []; }

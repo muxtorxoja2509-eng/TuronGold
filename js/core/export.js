@@ -243,13 +243,13 @@ function askOptions(P) {
       <p class="ex-l">${t("Sifat")}</p><div class="ex-tiles" id="exQ">${Object.keys(QUALITIES).map(q => `<button data-v="${q}" class="${P.export.quality === q ? "on" : ""}"><b>${q}</b><small>${t(QD[q] || "")}</small></button>`).join("")}</div>
       <p class="ex-l">${t("Kadr tezligi")}</p><div class="ex-tiles" id="exFps">${[24, 30, 60].map(f => `<button data-v="${f}" class="${o.fps === f ? "on" : ""}"><b>${f} FPS</b><small>${t(FD[f])}</small></button>`).join("")}</div>
       <p class="faint ex-cap" id="exCap" role="status" aria-live="polite"></p>
-      <p class="faint">${t("Telefonda eng uzuni")} ${MOBILE_MAX_SECONDS / 60} ${t("daqiqa")}. ${t("Tayyor video Galereyaga saqlanadi.")}</p>
+      <p class="faint">${t("Telefonda eng uzuni")} ${MOBILE_MAX_SECONDS / 60} ${t("daqiqa")}. ${t("Render tugagach videoni ko'rib, Ulashish orqali Galereyaga saqlang.")}</p>
       <div class="ex-act"><button class="btn gold" id="exGo">${t("Saqlashni boshlash")}</button><button class="btn ghost" id="exNo">${t("Bekor qilish")}</button></div>`; card.classList.add("ex-card"); capCheck(); };
     const paint = () => MOBILE() ? paintM() : paintD();
     const paintD = () => { card.innerHTML = `<h3 id="exTitle">${t("Eksport sozlamalari")}</h3>
       <div class="field"><label id="exFpsL">${t("Kadr tezligi (FPS)")}</label><div class="seg full" id="exFps" role="radiogroup" aria-labelledby="exFpsL">${FPS_LIST.map(f => `<button data-v="${f}" role="radio" aria-checked="${o.fps === f}" class="${o.fps === f ? "on" : ""}">${f}</button>`).join("")}</div>
         <p class="faint">${t("30 — YouTube uchun odatiy. 60 — juda silliq, lekin render 2 baravar uzoqroq.")}</p></div>
-      ${MOBILE() ? `<p class="faint">${t("Telefonda eng uzuni")} ${MOBILE_MAX_SECONDS / 60} ${t("daqiqa")}. ${t("Tayyor video Galereyaga saqlanadi.")}</p>` : `<div class="field"><label id="exAccL">${t("Render afzalligi")}</label><div class="seg full" id="exAcc" role="radiogroup" aria-labelledby="exAccL"><button data-v="gpu" role="radio" aria-checked="${o.accel === "gpu"}" class="${o.accel === "gpu" ? "on" : ""}">${t("Videokarta (GPU)")}</button><button data-v="cpu" role="radio" aria-checked="${o.accel === "cpu"}" class="${o.accel === "cpu" ? "on" : ""}">${t("Protsessor (CPU)")}</button></div>
+      ${MOBILE() ? `<p class="faint">${t("Telefonda eng uzuni")} ${MOBILE_MAX_SECONDS / 60} ${t("daqiqa")}. ${t("Render tugagach videoni ko'rib, Ulashish orqali Galereyaga saqlang.")}</p>` : `<div class="field"><label id="exAccL">${t("Render afzalligi")}</label><div class="seg full" id="exAcc" role="radiogroup" aria-labelledby="exAccL"><button data-v="gpu" role="radio" aria-checked="${o.accel === "gpu"}" class="${o.accel === "gpu" ? "on" : ""}">${t("Videokarta (GPU)")}</button><button data-v="cpu" role="radio" aria-checked="${o.accel === "cpu"}" class="${o.accel === "cpu" ? "on" : ""}">${t("Protsessor (CPU)")}</button></div>
         <p class="faint">${t("Bu afzallik: kodlovchi qo'llamasa, boshqasi tanlanadi. Xato bersa yoki video buzilsa — Protsessorni tanlang.")}</p></div>`}
       <p class="faint" id="exCap" role="status" aria-live="polite"></p>
       <div class="modal-actions"><button class="btn ghost" id="exNo">${t("Bekor qilish")}</button><button class="btn gold" id="exGo">${t("Eksportni boshlash")}</button></div>`; capCheck(); };
@@ -312,13 +312,26 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
     if (!r) { dock.remove(); return; }
     if (ctrl.signal.aborted) throw new DOMException("Bekor qilindi", "AbortError");
     dock._r = r; dock.classList.remove("mini"); dock.classList.add("done");
-    { const pc = dock.querySelector(".rd-pct"), nt = dock.querySelector(".rd-note"); if (pc) pc.innerHTML = "✓"; if (nt) nt.textContent = t("Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang"); }
+    { const pc = dock.querySelector(".rd-pct"), nt = dock.querySelector(".rd-note"); if (pc) pc.innerHTML = "✓"; if (nt) nt.textContent = t("Video tayyor"); }
     dock.querySelector(".rd-head b").textContent = t("Video tayyor!"); bar.style.width = "100%"; pb.setAttribute("aria-valuenow", 100);
     const pref = r.hw === "prefer-software" ? t("protsessor afzal ko'rilgan") : r.hw === "prefer-hardware" ? t("videokarta afzal ko'rilgan") : t("kodlovchi avtomatik");
     step.textContent = `${r.w}×${r.h} · ${r.fps} FPS · ${pref}` + (r.check?.duration ? ` · ${r.check.duration.toFixed(1)} s` : "");
     if (MOBILE()) {   // iOS brauzeri Galereyaga bevosita yozolmaydi; foydalanuvchi Share varag'idan saqlaydi
-      step.textContent = t("Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang") + ` · ${r.seconds.toFixed(1)} s · ${r.w}×${r.h} · ${r.fps} FPS`;
-      dock.querySelector(".rd-act").innerHTML = `<button class="btn sm gold" data-rd="share">${t("Saqlash / Ulashish")}</button>${seo ? `<button class="btn sm" data-rd="seo">SEO</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
+      const info = turon.export.info?.(r.target), preview = dock.querySelector(".rd-prev");
+      if (preview) {
+        const video = document.createElement("video");
+        video.className = "rd-preview-video";
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.src = r.target;
+        preview.replaceChildren(video);
+      }
+      const size = info?.size ? ` · ${(info.size / 1024 / 1024).toFixed(1)} MB` : "";
+      const note = dock.querySelector(".rd-note");
+      if (note) note.textContent = `${info?.name || P.name || "Video"} · ${r.seconds.toFixed(1)} s${size}`;
+      step.textContent = t("Ko'rib chiqing, so'ng Ulashish tugmasini bosing");
+      dock.querySelector(".rd-act").innerHTML = `<button class="btn sm gold" data-rd="share">${t("Ulashish")}</button>${seo ? `<button class="btn sm" data-rd="seo">SEO</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
     } else
     dock.querySelector(".rd-act").innerHTML = `<button class="btn sm ghost" data-rd="show">${t("Papkada ko'rsatish")}</button>${seo ? `<button class="btn sm gold" data-rd="seo">${t("SEO'ga o'tish")}</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
   } catch (er) {

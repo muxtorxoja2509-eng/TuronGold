@@ -116,6 +116,9 @@ Ulashildi ✓|Отправлено ✓|Shared ✓||||
 Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.|Отправка отменена — видео готово, можно отправить снова.|Sharing cancelled — the video is ready; you can share it again.||||
 Ulashishda xato — qayta urinib ko'ring.|Ошибка отправки — попробуйте снова.|Sharing failed — try again.||||
 Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang|Готово — выберите «Сохранить видео» в меню «Поделиться»|Ready — choose “Save Video” from the Share menu||||
+Render tugagach videoni ko'rib, Ulashish orqali Galereyaga saqlang.|После рендера просмотрите видео и сохраните в галерею через «Поделиться».|Preview the finished video, then save it to Photos from Share.||||
+Video tayyor|Видео готово|Video ready||||
+Ko'rib chiqing, so'ng Ulashish tugmasini bosing|Просмотрите видео, затем нажмите «Поделиться»|Preview the video, then tap Share||||
 videokarta afzal ko'rilgan|предпочтена видеокарта|GPU preferred||||
 protsessor afzal ko'rilgan|предпочтён процессор|CPU preferred||||
 Tiklash|Восстановить|Restore||||
