@@ -397,10 +397,38 @@ const downloadBlob = (blob, name) => {
 async function shareExportedVideo(urlOrName) {
   const entry = exportedBlobs.get(urlOrName) || [...exportedBlobs.values()].pop();
   if (!entry) return "error";
-  const file = new File([entry.blob], entry.name, { type: "video/mp4" });
-  if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ title: "Turon Gold video", files: [file] }); return "shared"; }
-    catch (er) { if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled"; }
+  const durationOk = await new Promise(resolve => {
+    const video = document.createElement("video");
+    const u = URL.createObjectURL(entry.blob);
+    let done = false;
+    const finish = ok => {
+      if (done) return;
+      done = true;
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(u);
+      resolve(ok);
+    };
+    video.preload = "metadata";
+    video.onloadedmetadata = () => {
+      const expected = Number(entry.expectedDuration);
+      const validDuration = Number.isFinite(video.duration) && video.duration > 1;
+      const expectedOk = !Number.isFinite(expected) || expected <= 0 || Math.abs(video.duration - expected) <= 1.5;
+      finish(validDuration && expectedOk);
+    };
+    video.onerror = () => finish(false);
+    video.src = u;
+    setTimeout(() => finish(false), 5000);
+  });
+  if (!durationOk) return "error";
+  try {
+    const file = new File([entry.blob], entry.name, { type: "video/mp4" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ title: "Turon Gold video", files: [file] }); return "shared"; }
+      catch (er) { if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled"; }
+    }
+  } catch (er) {
+    if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled";
   }
   downloadBlob(entry.blob, entry.name);
   return "shared";
@@ -697,7 +725,7 @@ window.turon = {
   export: {
     canPatch: true,
     pick: async name => safeName(name || "turon-video") + ".mp4",
-    openStream: async name => {
+    openStream: async (name, expectedDuration) => {
       let chunks = [];
       const outName = uniq(safeName(name || "turon-video.mp4"));
       return {
@@ -740,10 +768,12 @@ window.turon = {
             parts.push(chunk.data);
             cursor += chunk.data.byteLength;
           }
+          if (!parts.length) throw new Error("Yakuniy MP4 fayli bo'sh.");
           const blob = new Blob(parts, { type: "video/mp4" });
+          if (blob.size < 1000) throw new Error("Yakuniy MP4 fayli to'liq yozilmadi.");
           chunks = [];
           const u = URL.createObjectURL(blob);
-          exportedBlobs.set(u, { blob, name: outName });
+          exportedBlobs.set(u, { blob, name: outName, expectedDuration: Number(expectedDuration) });
           return u;
         },
         abort() { chunks = []; }

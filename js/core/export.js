@@ -110,7 +110,7 @@ export async function exportVideo(P, { onProgress, signal, eng }) {
       if (a) { wav = wavReader(a); au = await pickAudio(wav.rate, wav.ch); if (!au) throw new Error("Bu telefon ovozni MP4 ga yoza olmadi."); }
     }
     // Video xotirada yig'ilmaydi: telefonda fragmentli MP4 faylga, kompyuterda bo'laklar vaqtinchalik faylga yoziladi
-    stream = MOBILE() ? await turon.export.openStream(target) : await diskStream(target);
+    stream = MOBILE() ? await turon.export.openStream(target, plan.total) : await diskStream(target);
     check();
     const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.StreamTarget({ onData: (data, position) => stream.write(data, position), chunked: true, chunkSize: (MOBILE() ? 4 : 8) * 1024 * 1024 }),
       video: { codec: "avc", width: w, height: h, frameRate: fps },
@@ -264,7 +264,7 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
     const pref = r.hw === "prefer-software" ? t("protsessor afzal ko'rilgan") : r.hw === "prefer-hardware" ? t("videokarta afzal ko'rilgan") : t("kodlovchi avtomatik");
     step.textContent = `${r.w}×${r.h} · ${r.fps} FPS · ${pref}` + (r.check?.duration ? ` · ${r.check.duration.toFixed(1)} s` : "");
     if (MOBILE()) {   // iOS brauzeri Galereyaga bevosita yozolmaydi; foydalanuvchi Share varag'idan saqlaydi
-      step.textContent = t("Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang") + ` · ${r.w}×${r.h} · ${r.fps} FPS`;
+      step.textContent = t("Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang") + ` · ${r.seconds.toFixed(1)} s · ${r.w}×${r.h} · ${r.fps} FPS`;
       dock.querySelector(".rd-act").innerHTML = `<button class="btn sm gold" data-rd="share">${t("Saqlash / Ulashish")}</button>${seo ? `<button class="btn sm" data-rd="seo">SEO</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
     } else
     dock.querySelector(".rd-act").innerHTML = `<button class="btn sm ghost" data-rd="show">${t("Papkada ko'rsatish")}</button>${seo ? `<button class="btn sm gold" data-rd="seo">${t("SEO'ga o'tish")}</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
