@@ -295,6 +295,7 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
     if (k === "stop") { ctrl.abort(); b.disabled = true; step.textContent = t("To'xtatilmoqda…"); }
     if (k === "min") dock.classList.toggle("mini"); if (k === "x") dock.remove();
     if (k === "show" && dock._r) turon.shell.show(dock._r.target); if (k === "seo") { dock.remove(); seo?.(); }
+    if (k === "preview") { const video = dock.querySelector(".rd-preview-video"); if (video) { if (video.paused) video.play().catch(er => { step.textContent = String(er.message || er); }); else video.pause(); } }
     if (k === "share" && dock._r) { b.disabled = true; Promise.resolve(turon.export.share?.(dock._r.target)).then(st => { b.disabled = false; const m = shareText(st); if (m) step.textContent = m; }); }
     if (k === "gal" && dock._r) { b.disabled = true; turon.export.saveToGallery?.(dock._r.target).then(ok => { b.disabled = false; step.textContent = ok ? t("Galereyaga saqlandi ✓") : t("Galereyaga saqlab bo'lmadi — fayl ilova ichida. «Ulashish» → «Saqlash» ni tanlang."); }); } };
   try {
@@ -321,11 +322,20 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
       if (preview) {
         const video = document.createElement("video");
         video.className = "rd-preview-video";
-        video.controls = true;
+        video.controls = false;
         video.playsInline = true;
         video.preload = "metadata";
         video.src = r.target;
-        preview.replaceChildren(video);
+        const play = document.createElement("button");
+        play.className = "rd-preview-play";
+        play.dataset.rd = "preview";
+        play.type = "button";
+        play.textContent = "▶";
+        play.setAttribute("aria-label", t("Videoni ijro etish"));
+        video.addEventListener("play", () => { play.textContent = "Ⅱ"; play.setAttribute("aria-label", t("Pauza qilish")); });
+        video.addEventListener("pause", () => { play.textContent = "▶"; play.setAttribute("aria-label", t("Videoni ijro etish")); });
+        video.addEventListener("ended", () => { play.textContent = "▶"; play.setAttribute("aria-label", t("Videoni ijro etish")); });
+        preview.replaceChildren(video, play);
       }
       const size = info?.size ? ` · ${(info.size / 1024 / 1024).toFixed(1)} MB` : "";
       const note = dock.querySelector(".rd-note");

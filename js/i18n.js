@@ -120,6 +120,8 @@ Render tugagach videoni ko'rib, Ulashish orqali Galereyaga saqlang.|После �
 Video tayyor|Видео готово|Video ready||||
 Ko'rib chiqing, so'ng Ulashish tugmasini bosing|Просмотрите видео, затем нажмите «Поделиться»|Preview the video, then tap Share||||
 Galereyaga saqlashni bosing, keyin iPhone oynasidan «Videoni saqlash»ni tanlang|Нажмите «Сохранить в галерею», затем выберите «Сохранить видео» в меню iPhone|Tap Save to Gallery, then choose Save Video in the iPhone share sheet||||
+Videoni ijro etish|Воспроизвести видео|Play video||||
+Pauza qilish|Пауза|Pause video||||
 videokarta afzal ko'rilgan|предпочтена видеокарта|GPU preferred||||
 protsessor afzal ko'rilgan|предпочтён процессор|CPU preferred||||
 Tiklash|Восстановить|Restore||||
