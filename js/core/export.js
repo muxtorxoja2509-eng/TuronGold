@@ -330,8 +330,8 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
       const size = info?.size ? ` · ${(info.size / 1024 / 1024).toFixed(1)} MB` : "";
       const note = dock.querySelector(".rd-note");
       if (note) note.textContent = `${info?.name || P.name || "Video"} · ${r.seconds.toFixed(1)} s${size}`;
-      step.textContent = t("Ko'rib chiqing, so'ng Ulashish tugmasini bosing");
-      dock.querySelector(".rd-act").innerHTML = `<button class="btn sm gold" data-rd="share">${t("Ulashish")}</button>${seo ? `<button class="btn sm" data-rd="seo">SEO</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
+      step.textContent = t("Galereyaga saqlashni bosing, keyin iPhone oynasidan «Videoni saqlash»ni tanlang");
+      dock.querySelector(".rd-act").innerHTML = `<button class="btn sm gold" data-rd="share">${t("Galereyaga saqlash")}</button>${seo ? `<button class="btn sm" data-rd="seo">SEO</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
     } else
     dock.querySelector(".rd-act").innerHTML = `<button class="btn sm ghost" data-rd="show">${t("Papkada ko'rsatish")}</button>${seo ? `<button class="btn sm gold" data-rd="seo">${t("SEO'ga o'tish")}</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
   } catch (er) {
