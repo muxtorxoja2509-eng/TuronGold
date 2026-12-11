@@ -108,12 +108,14 @@ Eksport xatosi|Ошибка экспорта|Export error||||
 Yopish|Закрыть|Close||||
 SEO'ga o'tish|Перейти к SEO|Go to SEO||||
 Ulashish|Поделиться|Share||||
+Saqlash / Ulashish|Сохранить / Поделиться|Save / Share||||
 Galereyaga saqlash|Сохранить в галерею|Save to gallery||||
 Galereyaga saqlandi ✓|Сохранено в галерею ✓|Saved to gallery ✓||||
 Ilova ichiga saqlandi (Galereyaga saqlanmadi)|Сохранено в приложении (не в галерее)|Saved inside the app (not in gallery)||||
 Ulashildi ✓|Отправлено ✓|Shared ✓||||
-Ulashish bekor qilindi — fayl ilova ichida saqlangan, qayta ulashish mumkin.|Отправка отменена — файл сохранён в приложении, можно отправить снова.|Sharing cancelled — the file is kept in the app, you can share again.||||
+Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.|Отправка отменена — видео готово, можно отправить снова.|Sharing cancelled — the video is ready; you can share it again.||||
 Ulashishda xato — qayta urinib ko'ring.|Ошибка отправки — попробуйте снова.|Sharing failed — try again.||||
+Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang|Готово — выберите «Сохранить видео» в меню «Поделиться»|Ready — choose “Save Video” from the Share menu||||
 videokarta afzal ko'rilgan|предпочтена видеокарта|GPU preferred||||
 protsessor afzal ko'rilgan|предпочтён процессор|CPU preferred||||
 Tiklash|Восстановить|Restore||||

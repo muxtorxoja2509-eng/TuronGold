@@ -695,19 +695,58 @@ window.turon = {
     }
   },
   export: {
+    canPatch: true,
     pick: async name => safeName(name || "turon-video") + ".mp4",
     openStream: async name => {
-      const chunks = [], outName = uniq(safeName(name || "turon-video.mp4"));
+      let chunks = [];
+      const outName = uniq(safeName(name || "turon-video.mp4"));
       return {
-        write(data) { chunks.push(data.slice()); },
+        write(data, position) {
+          if (!Number.isSafeInteger(position) || position < 0) throw new Error("MP4 yozish joyi noto'g'ri.");
+          const end = position + data.byteLength;
+          if (!Number.isSafeInteger(end)) throw new Error("MP4 fayl hajmi chegaradan oshdi.");
+          const next = [];
+          let inserted = false;
+          for (const part of chunks) {
+            const partEnd = part.position + part.data.byteLength;
+            if (partEnd <= position || part.position >= end) {
+              if (!inserted && part.position >= end) {
+                next.push({ position, data: data.slice() });
+                inserted = true;
+              }
+              next.push(part);
+              continue;
+            }
+            if (part.position < position) {
+              next.push({ position: part.position, data: part.data.subarray(0, position - part.position) });
+            }
+            if (!inserted) {
+              next.push({ position, data: data.slice() });
+              inserted = true;
+            }
+            if (partEnd > end) {
+              next.push({ position: end, data: part.data.subarray(end - part.position) });
+            }
+          }
+          if (!inserted) next.push({ position, data: data.slice() });
+          chunks = next.sort((a, b) => a.position - b.position);
+        },
         backlog: () => 0,
         async close() {
-          const blob = new Blob(chunks, { type: "video/mp4" });
-          const u = downloadBlob(blob, outName);
+          const parts = [];
+          let cursor = 0;
+          for (const chunk of chunks) {
+            if (chunk.position !== cursor) throw new Error("MP4 faylida yozilmagan bo'sh joy bor.");
+            parts.push(chunk.data);
+            cursor += chunk.data.byteLength;
+          }
+          const blob = new Blob(parts, { type: "video/mp4" });
+          chunks = [];
+          const u = URL.createObjectURL(blob);
           exportedBlobs.set(u, { blob, name: outName });
           return u;
         },
-        abort() { chunks.length = 0; }
+        abort() { chunks = []; }
       };
     },
     saveToGallery: async () => false,

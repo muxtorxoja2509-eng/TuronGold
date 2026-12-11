@@ -237,7 +237,7 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
   }
   document.body.appendChild(dock); JOB = { ctrl, dock };
   const step = dock.querySelector(".rd-step"), bar = dock.querySelector(".progress i"), pb = dock.querySelector(".progress");
-  const shareText = st => st === "shared" ? t("Ulashildi ✓") : st === "cancelled" ? t("Ulashish bekor qilindi — fayl ilova ichida saqlangan, qayta ulashish mumkin.") : st === "error" ? t("Ulashishda xato — qayta urinib ko'ring.") : "";
+  const shareText = st => st === "shared" ? t("Ulashildi ✓") : st === "cancelled" ? t("Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.") : st === "error" ? t("Ulashishda xato — qayta urinib ko'ring.") : "";
   dock.onclick = e => { const b = e.target.closest("[data-rd]"); if (!b) return; const k = b.dataset.rd;
     if (k === "stop") { ctrl.abort(); b.disabled = true; step.textContent = t("To'xtatilmoqda…"); }
     if (k === "min") dock.classList.toggle("mini"); if (k === "x") dock.remove();
@@ -259,13 +259,13 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
     if (!r) { dock.remove(); return; }
     if (ctrl.signal.aborted) throw new DOMException("Bekor qilindi", "AbortError");
     dock._r = r; dock.classList.remove("mini"); dock.classList.add("done");
-    { const pc = dock.querySelector(".rd-pct"), nt = dock.querySelector(".rd-note"); if (pc) pc.innerHTML = "✓"; if (nt) nt.textContent = t("Video tayyor — galereyaga saqlang yoki ulashing"); }
+    { const pc = dock.querySelector(".rd-pct"), nt = dock.querySelector(".rd-note"); if (pc) pc.innerHTML = "✓"; if (nt) nt.textContent = t("Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang"); }
     dock.querySelector(".rd-head b").textContent = t("Video tayyor!"); bar.style.width = "100%"; pb.setAttribute("aria-valuenow", 100);
     const pref = r.hw === "prefer-software" ? t("protsessor afzal ko'rilgan") : r.hw === "prefer-hardware" ? t("videokarta afzal ko'rilgan") : t("kodlovchi avtomatik");
     step.textContent = `${r.w}×${r.h} · ${r.fps} FPS · ${pref}` + (r.check?.duration ? ` · ${r.check.duration.toFixed(1)} s` : "");
-    if (MOBILE()) {   // telefonda: Galereya, aks holda ilova ichida; «Ulashish» — qayta ulashish uchun doim bor
-      step.textContent = (r.gallery ? t("Galereyaga saqlandi ✓") : t("Ilova ichiga saqlandi (Galereyaga saqlanmadi)")) + ` · ${r.w}×${r.h} · ${r.fps} FPS`;
-      dock.querySelector(".rd-act").innerHTML = `${r.gallery ? "" : `<button class="btn sm gold" data-rd="gal">${t("Galereyaga saqlash")}</button>`}<button class="btn sm ghost" data-rd="share">${t("Ulashish")}</button>${seo ? `<button class="btn sm${r.gallery ? " gold" : ""}" data-rd="seo">SEO</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
+    if (MOBILE()) {   // iOS brauzeri Galereyaga bevosita yozolmaydi; foydalanuvchi Share varag'idan saqlaydi
+      step.textContent = t("Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang") + ` · ${r.w}×${r.h} · ${r.fps} FPS`;
+      dock.querySelector(".rd-act").innerHTML = `<button class="btn sm gold" data-rd="share">${t("Saqlash / Ulashish")}</button>${seo ? `<button class="btn sm" data-rd="seo">SEO</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
     } else
     dock.querySelector(".rd-act").innerHTML = `<button class="btn sm ghost" data-rd="show">${t("Papkada ko'rsatish")}</button>${seo ? `<button class="btn sm gold" data-rd="seo">${t("SEO'ga o'tish")}</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
   } catch (er) {
