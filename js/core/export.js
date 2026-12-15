@@ -9,9 +9,9 @@ export function exportSize(P) {
 }
 export const FPS_LIST = [24, 25, 30, 50, 60];
 // accel: "gpu" — videokarta (NVENC/QuickSync/AMF), "cpu" — protsessor
-async function pickConfig(w, h, fps, accel = "gpu") {
+async function pickConfig(w, h, fps, accel = "gpu", bitrateOverride = null) {
   const level = w * h > 2560 * 1440 ? "avc1.640033" : w * h > 1920 * 1080 ? "avc1.640032" : "avc1.640028";
-  const bitrate = (w * h > 2560 * 1440 ? 40e6 : w * h > 1920 * 1080 ? 20e6 : 12e6) * (fps > 30 ? 1.5 : 1);
+  const bitrate = bitrateOverride || (w * h > 2560 * 1440 ? 40e6 : w * h > 1920 * 1080 ? 20e6 : 12e6) * (fps > 30 ? 1.5 : 1);
   const order = accel === "cpu" ? ["prefer-software", "no-preference", "prefer-hardware"] : ["prefer-hardware", "no-preference", "prefer-software"];
   for (const hw of order) {
     for (const codec of [level, "avc1.640034", "avc1.4d0034"]) {
@@ -143,11 +143,16 @@ const abortErr = () => new DOMException("Bekor qilindi", "AbortError");
 // Telefonda ovoz butun xotirada yig'iladi — shu uzunlikdan oshsa eksport boshlanmasdan oldin ogohlantiriladi
 export const MOBILE_MAX_SECONDS = 20 * 60;
 export async function exportVideo(P, { onProgress, signal, eng }) {
-  const plan = eng.plan, { w, h } = exportSize(P), fps = FPS_LIST.includes(+P.export?.fps) ? +P.export.fps : 30;
+  const plan = eng.plan, longMobile = MOBILE() && plan.total > 15 * 60;
+  const sizeProject = longMobile ? { ...P, export: { ...P.export, quality: "720p" } } : P;
+  const { w, h } = exportSize(sizeProject);
+  const requestedFps = FPS_LIST.includes(+P.export?.fps) ? +P.export.fps : 30;
+  const fps = longMobile ? Math.min(requestedFps, 30) : requestedFps;
   const check = () => { if (signal?.aborted) throw abortErr(); };
   if (MOBILE() && plan.total > MOBILE_MAX_SECONDS) throw new Error(`Telefonda eng uzuni ${MOBILE_MAX_SECONDS / 60} daqiqa (ovoz xotirada yig'iladi). Videoni qismlarga bo'ling yoki kompyuter versiyasida eksport qiling.`);
+  if (longMobile) onProgress("Uzun video: telefon xotirasini tejash uchun 720p, 30 FPS rejimi tanlandi…", 0);
   // kodlovchi bu o'lcham/FPS ni qo'llashini material tayyorlashdan OLDIN tekshiramiz (4K/60 va h.k.)
-  const { _hw, ...config } = await pickConfig(w, h, fps, P.export?.accel || "gpu");
+  const { _hw, ...config } = await pickConfig(w, h, fps, P.export?.accel || "gpu", longMobile ? 2.5e6 : null);
   const target = await turon.export.pick(P.name);
   if (!target) return null;
   check(); onProgress("Materiallar tayyorlanmoqda…", 0);
@@ -232,18 +237,20 @@ export function exportErrorText(er, P) {
 // Oldin sozlamalar (FPS, GPU/CPU afzalligi) so'raladi, keyin render fonda boradi — dasturda boshqa ishlarni qilaverasiz.
 let JOB = null;
 export const exportBusy = () => !!JOB;
-function askOptions(P) {
+function askOptions(P, duration) {
   return new Promise(res => {
     const m = document.querySelector("#modal"), card = document.querySelector("#modalCard"), opener = document.activeElement; let o = { fps: +P.export.fps || 30, accel: P.export.accel || "gpu" };
+    const longMobile = MOBILE() && duration > 15 * 60;
     try { const s = JSON.parse(localStorage.getItem("tg-export") || "{}"); if (!P.export.fps && s.fps) o.fps = s.fps; if (!P.export.accel && s.accel) o.accel = s.accel; } catch {}
     const QD = { "720p": "Tez · kichik fayl", "1080p": "YouTube uchun", "4K": "Eng tiniq · sekin" }, FD = { 24: "Kino", 30: "Odatiy", 60: "Juda silliq" };
     if (MOBILE() && !QUALITIES[P.export.quality]) P.export.quality = "1080p";
     if (MOBILE() && ![24, 30, 60].includes(o.fps)) o.fps = 30;
+    if (longMobile && o.fps > 30) o.fps = 30;
     const paintM = () => { card.innerHTML = `<h3 id="exTitle">${t("Videoni saqlash")}</h3>
-      <p class="ex-l">${t("Sifat")}</p><div class="ex-tiles" id="exQ">${Object.keys(QUALITIES).map(q => `<button data-v="${q}" class="${P.export.quality === q ? "on" : ""}"><b>${q}</b><small>${t(QD[q] || "")}</small></button>`).join("")}</div>
-      <p class="ex-l">${t("Kadr tezligi")}</p><div class="ex-tiles" id="exFps">${[24, 30, 60].map(f => `<button data-v="${f}" class="${o.fps === f ? "on" : ""}"><b>${f} FPS</b><small>${t(FD[f])}</small></button>`).join("")}</div>
+      <p class="ex-l">${t("Sifat")}</p><div class="ex-tiles" id="exQ">${Object.keys(QUALITIES).map(q => `<button data-v="${q}" class="${(longMobile ? q === "720p" : P.export.quality === q) ? "on" : ""}"${longMobile && q !== "720p" ? " disabled" : ""}><b>${q}</b><small>${t(QD[q] || "")}</small></button>`).join("")}</div>
+      <p class="ex-l">${t("Kadr tezligi")}</p><div class="ex-tiles" id="exFps">${(longMobile ? [24, 30] : [24, 30, 60]).map(f => `<button data-v="${f}" class="${o.fps === f ? "on" : ""}"><b>${f} FPS</b><small>${t(FD[f])}</small></button>`).join("")}</div>
       <p class="faint ex-cap" id="exCap" role="status" aria-live="polite"></p>
-      <p class="faint">${t("Telefonda eng uzuni")} ${MOBILE_MAX_SECONDS / 60} ${t("daqiqa")}. ${t("Render tugagach videoni ko'rib, Ulashish orqali Galereyaga saqlang.")}</p>
+      <p class="faint">${longMobile ? t("15 daqiqadan uzun video telefon xotirasini tejash uchun 720p va ko'pi bilan 30 FPS da render qilinadi.") + " " : ""}${t("Telefonda eng uzuni")} ${MOBILE_MAX_SECONDS / 60} ${t("daqiqa")}. ${t("Render tugagach videoni ko'rib, Ulashish orqali Galereyaga saqlang.")}</p>
       <div class="ex-act"><button class="btn gold" id="exGo">${t("Saqlashni boshlash")}</button><button class="btn ghost" id="exNo">${t("Bekor qilish")}</button></div>`; card.classList.add("ex-card"); capCheck(); };
     const paint = () => MOBILE() ? paintM() : paintD();
     const paintD = () => { card.innerHTML = `<h3 id="exTitle">${t("Eksport sozlamalari")}</h3>
@@ -254,8 +261,8 @@ function askOptions(P) {
       <p class="faint" id="exCap" role="status" aria-live="polite"></p>
       <div class="modal-actions"><button class="btn ghost" id="exNo">${t("Bekor qilish")}</button><button class="btn gold" id="exGo">${t("Eksportni boshlash")}</button></div>`; capCheck(); };
     // tanlangan o'lcham/FPS kodlovchida qo'llanishini darhol tekshiramiz (4K/60 va h.k.) — qo'llanmasa boshlash tugmasi o'chiriladi
-    let capN = 0; const capCheck = async () => { const my = ++capN, { w, h } = exportSize(P), el = card.querySelector("#exCap"), go = card.querySelector("#exGo"); if (!el || !go || typeof VideoEncoder === "undefined") return;
-      try { const c = await pickConfig(w, h, o.fps, o.accel); if (my !== capN) return; el.textContent = `${w}×${h} · ${o.fps} FPS — ${c._hw === "prefer-software" ? t("protsessor kodlovchisi") : c._hw === "prefer-hardware" ? t("videokarta kodlovchisi") : t("kodlovchi")} ${t("qo'llaydi")}`; go.disabled = false; }
+    let capN = 0; const capCheck = async () => { const my = ++capN, sizeProject = longMobile ? { ...P, export: { ...P.export, quality: "720p" } } : P, { w, h } = exportSize(sizeProject), el = card.querySelector("#exCap"), go = card.querySelector("#exGo"); if (!el || !go || typeof VideoEncoder === "undefined") return;
+      try { const c = await pickConfig(w, h, o.fps, o.accel, longMobile ? 2.5e6 : null); if (my !== capN) return; el.textContent = `${w}×${h} · ${o.fps} FPS — ${c._hw === "prefer-software" ? t("protsessor kodlovchisi") : c._hw === "prefer-hardware" ? t("videokarta kodlovchisi") : t("kodlovchi")} ${t("qo'llaydi")}`; go.disabled = false; }
       catch (er) { if (my !== capN) return; el.textContent = String(er.message || er); el.setAttribute("role", "alert"); go.disabled = true; } };
     paint(); m.hidden = false; card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); card.setAttribute("aria-labelledby", "exTitle");
     setTimeout(() => card.querySelector("#exGo")?.focus(), 0);
@@ -266,7 +273,7 @@ function askOptions(P) {
       const f = e.target.closest("#exFps button"); if (f) { o.fps = +f.dataset.v; paint(); card.querySelector(`#exFps [data-v="${o.fps}"]`)?.focus(); return; }
       const q = e.target.closest("#exQ button"); if (q) { P.export.quality = q.dataset.v; paint(); return; }
       const a = e.target.closest("#exAcc button"); if (a) { o.accel = a.dataset.v; paint(); card.querySelector(`#exAcc [data-v="${o.accel}"]`)?.focus(); return; }
-      if (e.target.closest("#exGo")) { P.export.fps = o.fps; P.export.accel = o.accel; try { localStorage.setItem("tg-export", JSON.stringify(o)); } catch {} done(true); }
+      if (e.target.closest("#exGo")) { P.export.fps = o.fps; P.export.accel = o.accel; if (longMobile) P.export.quality = "720p"; try { localStorage.setItem("tg-export", JSON.stringify(o)); } catch {} done(true); }
       if (e.target.closest("#exNo") || e.target === m) done(false);
     };
   });
@@ -276,7 +283,8 @@ const snapshot = P => { try { return structuredClone(P); } catch { return JSON.p
 // eng — shablon dvigateli YOKI nusxadan dvigatel quruvchi funksiya (Ps => eng); after() — tugagach; seo() — "SEO'ga o'tish"
 export async function runExport(P, eng, { after, seo, save } = {}) {
   if (JOB) { const tt = document.createElement("div"); tt.className = "toast"; tt.setAttribute("role", "status"); tt.textContent = t("Boshqa video render qilinmoqda — tugashini kuting"); document.body.appendChild(tt); setTimeout(() => tt.remove(), 3000); return; }
-  if (!await askOptions(P)) return;
+  const preview = snapshot(P), previewEng = typeof eng === "function" ? eng(preview) : eng;
+  if (!await askOptions(P, previewEng.plan.total)) return;
   save?.();
   const Ps = snapshot(P), E = typeof eng === "function" ? eng(Ps) : eng;
   const ctrl = new AbortController(), dock = document.createElement("div"); dock.className = "render-dock"; dock.setAttribute("role", "region"); dock.setAttribute("aria-label", t("Render"));
