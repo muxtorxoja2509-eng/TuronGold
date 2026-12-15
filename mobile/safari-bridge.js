@@ -417,15 +417,29 @@ function readVideoDuration(blob, expectedDuration) {
       if (error) reject(error);
       else resolve(duration);
     };
-    const timer = setTimeout(() => finish(new Error("MP4 davomiyligini tekshirib bo'lmadi.")), 5000);
+    const timer = setTimeout(() => finish(new Error("MP4 davomiyligini tekshirib bo'lmadi.")), 10000);
     video.preload = "metadata";
-    video.onloadedmetadata = () => {
-      const duration = video.duration;
-      if (!Number.isFinite(duration) || duration <= 1) return finish(new Error("MP4 video davomiyligi noto'g'ri."));
-      if (Number.isFinite(expectedDuration) && expectedDuration > 0 && Math.abs(duration - expectedDuration) > 1.5) {
-        return finish(new Error(`MP4 video to'liq yozilmadi: ${duration.toFixed(1)} / ${expectedDuration.toFixed(1)} s.`));
+    const verify = duration => {
+      if (!Number.isFinite(duration) || duration <= 1) return false;
+      if (Number.isFinite(expectedDuration) && expectedDuration > 0) {
+        const tolerance = expectedDuration > 15 * 60 ? 3 : 1.5;
+        if (Math.abs(duration - expectedDuration) > tolerance) {
+          finish(new Error(`MP4 video to'liq yozilmadi: ${duration.toFixed(1)} / ${expectedDuration.toFixed(1)} s.`));
+          return true;
+        }
       }
       finish(null, duration);
+      return true;
+    };
+    video.onloadedmetadata = () => {
+      const duration = video.duration;
+      if (verify(duration)) return;
+      if (!Number.isFinite(duration) || duration === Infinity) {
+        video.onseeked = () => verify(video.currentTime);
+        try { video.currentTime = 1e10; } catch { finish(new Error("MP4 video davomiyligi noto'g'ri.")); }
+        return;
+      }
+      finish(new Error("MP4 video davomiyligi noto'g'ri."));
     };
     video.onerror = () => finish(new Error("MP4 video iPhone brauzerida ochilmadi."));
     video.src = u;
