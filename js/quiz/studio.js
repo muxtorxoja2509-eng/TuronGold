@@ -92,7 +92,9 @@ export function mountQuizStudio(body, P, { save, go, S }) {
     if (sel?.k === "q") {
       const q = P.questions[sel.i]; tEl.innerHTML = `Savol ${sel.i + 1} <small>/ ${P.questions.length}</small>`;
       h = `<div class="field"><label>Savol</label><textarea class="input" data-qf="q" placeholder="Savol matni">${esc(q.q)}</textarea></div>
-        <div class="field"><label>Javoblar · to'g'risini belgilang</label>${q.o.map((o, k) => `<div class="opt-row"><button class="ok-dot${q.a === k ? " on" : ""}" data-ok="${k}" title="To'g'ri javob"></button><input class="input" data-qo="${k}" value="${esc(o)}" placeholder="Javob ${k + 1}"></div>`).join("")}</div>
+        <div class="field"><label>${P.settings.qtype === "oddout" ? "Boshqacha obyekt (javob)" : "Javoblar · to'g'risini belgilang"}</label>${P.settings.qtype === "oddout"
+          ? `<input class="input" data-qo="0" value="${esc(q.o[0] || "")}" placeholder="Javob">`
+          : q.o.map((o, k) => `<div class="opt-row"><button class="ok-dot${q.a === k ? " on" : ""}" data-ok="${k}" title="To'g'ri javob"></button><input class="input" data-qo="${k}" value="${esc(o)}" placeholder="Javob ${k + 1}"></div>`).join("")}</div>
         <div class="field"><label>Rasm</label><div class="insp-img" style="${q.image ? `background-image:url('${esc(q.image)}')` : ""}">${q.image ? "" : ""}</div>
           <div class="row"><button class="btn sm" id="qImg">${icon("image")} Almashtirish</button>${q.image ? `<button class="btn sm ghost" id="qImgX">${icon("trash")} Olib tashlash</button>` : ""}</div></div>
         <div class="field"><label>Izoh (ixtiyoriy)</label><input class="input" data-qf="explain" value="${esc(q.explain || "")}" placeholder="Qisqa tushuntirish"></div>`;
@@ -190,7 +192,7 @@ export function mountQuizStudio(body, P, { save, go, S }) {
   const openTab = t => { tab = t; $$("#rail .rail-btn").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); panel(); sheet("insp", false); sheet("lib", true); };
   const focusInsp = q => { sheet("lib", false); sheet("insp", true); setTimeout(() => $("#inspBody " + q)?.focus(), mobile ? 260 : 0); };
   async function pickImage(i) {
-    try { const [f] = await turon.media.import(P.id, "image", false); if (!f) return; P.questions[i].image = f.url; await res.waitImg?.(f.url); changed(); insp(); tlRender(); toast("Rasm almashtirildi"); } catch (er) { toast(errorText(er), true); }
+    try { const [f] = await turon.media.import(P.id, "image", false); if (!f) return; P.questions[i].image = f.url; if (P.settings.qtype === "oddout") P.questions[i].answerPoint = null; await res.waitImg?.(f.url); changed(); insp(); tlRender(); toast("Rasm almashtirildi"); } catch (er) { toast(errorText(er), true); }
   }
   async function act(a) {
     if (a.startsWith("tab:")) return openTab(a.slice(4));
@@ -255,7 +257,7 @@ export function mountQuizStudio(body, P, { save, go, S }) {
     if (tg.closest("#pFull")) { const st = $("#stageWrap"); if (document.fullscreenElement) document.exitFullscreen?.(); else st.requestFullscreen?.().then(() => setTimeout(fit, 120)).catch(() => {}); }
     const ok = tg.closest("[data-ok]"); if (ok && sel?.k === "q") { P.questions[sel.i].a = +ok.dataset.ok; changed(); insp(); }
     if (tg.closest("#qImg") && sel?.k === "q") return pickImage(sel.i);
-    if (tg.closest("#qImgX") && sel?.k === "q") { P.questions[sel.i].image = null; changed(); insp(); tlRender(); }
+    if (tg.closest("#qImgX") && sel?.k === "q") { P.questions[sel.i].image = null; P.questions[sel.i].answerPoint = null; changed(); insp(); tlRender(); }
     if (tg.closest("#goVoice")) return go("voice");
     const th = tg.closest("[data-th]"); if (th) { L.theme = th.dataset.th; changed(); panel(); }
     const bgb = tg.closest("[data-bg]"); if (bgb) { if (bgb.dataset.bg === "own" && !L.bgUrl) return toast("Avval rasm yoki video yuklang", true); L.bg = bgb.dataset.bg; changed(); panel(); }
@@ -303,7 +305,7 @@ export function mountQuizStudio(body, P, { save, go, S }) {
     if (tg.id === "mTitle") { P.title = tg.value; save(); draw(); commit(true); }
     if (tg.id === "mBanner") { L.banner = tg.value; save(); draw(); commit(true); }
     if (tg.id === "mOutroT") { L.outroText = tg.value; save(); draw(); commit(true); }
-    if (sel?.k === "q" && (tg.dataset.qf || tg.dataset.qo)) { const q = P.questions[sel.i]; if (tg.dataset.qf) q[tg.dataset.qf] = tg.value; else q.o[+tg.dataset.qo] = tg.value; save(); draw(); commit(true); if (tg.dataset.qf === "q") tlRender(); }
+    if (sel?.k === "q" && (tg.dataset.qf || tg.dataset.qo)) { const q = P.questions[sel.i]; if (tg.dataset.qf) q[tg.dataset.qf] = tg.value; else { const k = +tg.dataset.qo; if (P.settings.qtype === "oddout" && k === q.a && q.o[k] !== tg.value) { q.answerPoint = null; delete q.va; } q.o[k] = tg.value; } save(); draw(); commit(true); if (tg.dataset.qf === "q") tlRender(); }
     if (tab === "sub" && tg.closest("#libBody")) subPanelEvent(e, L.sub, rd => { save(); seeSub(); draw(); commit(true); if (rd) panel(); });
   };
   const seeSub = () => { if (playing || !L.outro) return; if (tNow < plan.outroS + .6 || tNow > plan.outroS + .6 + SUB_DUR) tNow = Math.min(plan.total - .05, plan.outroS + 2.3); };

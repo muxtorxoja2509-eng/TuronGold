@@ -16,6 +16,8 @@ export const TOPICS = {
       brief: "davlat bayroqlarini tanish haqida (rasmda bayroq ko'rsatiladi, javob — davlat nomi)", image: "the national flag waving, full frame, bright daylight" },
     { id: "detective", name: "Detektiv quiz", cover: "quiz-detective", hero: "hero-quiz-detective",
       brief: "qisqa detektiv topishmoqlar: kim aybdor, nima yolg'on, mantiqiy jumboqlar", image: "a cinematic crime scene illustration that hints at the riddle, no text" },
+    { id: "oddout", name: "Farqlisini toping", cover: "quiz-detective", hero: "hero-quiz-detective",
+      brief: "bitta rasm ichidagi ko'p o'xshash obyektlardan bittasi boshqacha bo'lgan vizual topishmoqlar", image: "one wide puzzle board with a neat grid of repeated matching objects and exactly one visibly different object, no text" },
     { id: "football", name: "Futbol", cover: "quiz-football", hero: "hero-quiz-football",
       brief: "futbolchilar, klublar, chempionatlar va mashhur futbol voqealari haqida", image: "football stadium scene related to the question, dramatic lighting, no readable text" },
     { id: "logo", name: "Logoni top", cover: "quiz-logo", hero: "hero-quiz-logo",

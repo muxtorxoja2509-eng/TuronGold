@@ -1,5 +1,6 @@
 // Turon Gold Quiz dvigateli (noldan yozilgan). Bitta canvas'da chizadi — ko'rish va eksport uchun bir xil.
-// Savol turlari: pick3 (rasm + 3 variant), logo (logo yopiladi), detective (gumondorlar), compare (2 rasm), yesno (ha/yo'q).
+// Savol turlari: pick3 (rasm + 3 variant), logo (logo yopiladi), detective (gumondorlar), oddout (bitta grid rasm),
+// compare (2 rasm), yesno (ha/yo'q).
 // Pro ko'rinish: harakatli fonlar (nurlar, naqsh, yorug'lik, o'z fonim), tepada banner, savol raqami + daraja zinapoyasi,
 // variantlar sakrab chiqadi (to'g'risi yashil porlaydi, xatolari qizarib titraydi), 3D taymer, "Keyingi savol" o'tishi, daraja banneri.
 import { rr, fitText, wrapLines, FONT_STACK, ease, backOut, clamp01, drawSticker } from "../core/gfx.js";
@@ -20,13 +21,13 @@ export const THEMES = {
 };
 export const BGS = [["rays", "Nurlar (aylanadi)"], ["pattern", "Naqsh"], ["glow", "Yorug'lik"], ["own", "O'z fonim"]];
 export const TIMERS = [["bar", "Chiziq + belgi"], ["num", "Katta 3D raqam"], ["ring", "Halqa"], ["pie", "Pirog"], ["bomb", "Bomba"], ["hourglass", "Qum soati"], ["digital", "Raqamli soat"], ["dots", "Nuqtalar"]];
-export const QTYPES = { pick3: "Rasm + 3 variant", logo: "Logoni top", detective: "Detektiv", compare: "Qaysi biri?", yesno: "Ha yoki yo'q" };
+export const QTYPES = { pick3: "Rasm + 3 variant", logo: "Logoni top", detective: "Detektiv", oddout: "Farqlisini toping", compare: "Qaysi biri?", yesno: "Ha yoki yo'q" };
 export const TIERS = [["OSON", "#22c55e"], ["O'RTA", "#facc15"], ["QIYIN", "#fb923c"], ["IMKONSIZ", "#ef4444"]];
 let LANG = "uz";   // chizilayotgan videoning tili
 const tierLab = k => VT(LANG).tiers[k] || TIERS[k][0];
 const LET = "ABC";
-export const nOpts = P => P.settings.qtype === "compare" || P.settings.qtype === "yesno" ? 2 : 3;
-const BANNER = { pick3: "SAVOLGA JAVOB BERING", logo: "LOGONI TOP", detective: "KIM AYBDOR?", compare: "QAYSI BIRI?", yesno: "HA YOKI YO'Q?" };
+export const nOpts = P => P.settings.qtype === "oddout" ? 1 : P.settings.qtype === "compare" || P.settings.qtype === "yesno" ? 2 : 3;
+const BANNER = { pick3: "SAVOLGA JAVOB BERING", logo: "LOGONI TOP", detective: "KIM AYBDOR?", oddout: "FARQLISINI TOPING!", compare: "QAYSI BIRI?", yesno: "HA YOKI YO'Q?" };
 
 export function defaultQuizLook() {
   return { theme: "teal", bg: "rays", bgUrl: "", bgKind: "", timer: "bar", font: "Montserrat", musicUrl: "", musicName: "", vol: { voice: 100, music: 25, sfx: 70 }, sfx: true, intro: true, outro: true, showNum: true,
@@ -260,6 +261,31 @@ function drawQuestion(g, W, H, U, P, it, t, res, th, font) {
     if (revealed && q.explain) { g.save(); g.globalAlpha = rp; const eh = (v ? 240 : 150) * U, ey = oy - 24 * U; rr(g, 60 * U, ey - eh, W - 120 * U, eh, 20 * U); g.fillStyle = "rgba(10,6,25,.88)"; g.fill(); g.lineWidth = 4 * U; g.strokeStyle = "#22c55e"; g.stroke();
       fitText(g, q.explain, 90 * U, ey - eh, W - 180 * U, eh, { font, weight: 700, max: 40 * U, min: 20 * U, color: "#fff", lines: 4 }); g.restore(); }
     if (!revealed && t >= it.ts) drawTimer(g, W, H, U, L.timer, it.te - t, it.te - it.ts, th, font, L.timer === "bar" ? { x: W * .2, w: W * .6, y: oy - 70 * U } : { cx: W - 110 * U, cy: (v ? 330 : 260) * U, r: 74 * U });
+    g.restore(); return;
+  }
+  if (type === "oddout") {
+    const side = v ? 70 * U : 130 * U;
+    const top = L.bannerOn ? drawBanner(g, W, U, (L.banner || BANNER.oddout).toUpperCase(), th, font, v) : 20 * U;
+    if (L.showNum || L.ladder) drawLadder(g, U, P, it.i, th, font, v, L.ladder);
+    const x = side, y = top + (v ? 70 : 22) * U, w = W - side * 2, h = H - y - 164 * U;
+    const rect = imageCard(g, im, x, y, w, h, U, { fit: "contain", radius: 24 });
+    if (revealed && q.answerPoint && rect) {
+      const cx = rect.x + q.answerPoint.x * rect.w, cy = rect.y + q.answerPoint.y * rect.h;
+      const radius = Math.max(22 * U, Math.min(rect.w, rect.h) * .065) * backOut(clamp01(rp / .35));
+      g.save(); g.globalAlpha = clamp01(rp / .2); g.beginPath(); g.arc(cx, cy, radius, 0, Math.PI * 2);
+      g.strokeStyle = "#fff"; g.lineWidth = 12 * U; g.shadowColor = "#16a34a"; g.shadowBlur = 28 * U; g.stroke();
+      g.shadowBlur = 0; g.strokeStyle = "#22c55e"; g.lineWidth = 7 * U; g.stroke(); g.restore();
+      if (q.o?.[q.a]) {
+        const label = q.o[q.a], ch = 48 * U, cw = Math.min(W * .72, Math.max(180 * U, label.length * 22 * U + 54 * U));
+        const lx = (W - cw) / 2, ly = y + h + 8 * U;
+        g.save(); g.globalAlpha = rp; rr(g, lx, ly, cw, ch, ch / 2); g.fillStyle = "#22c55e"; g.fill();
+        g.fillStyle = "#fff"; g.font = `800 ${24 * U}px ${FONT_STACK(font)}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, W / 2, ly + ch / 2); g.restore();
+      }
+    }
+    const timerBox = L.timer === "bar"
+      ? { x: W * .2, w: W * .6, y: H - 74 * U }
+      : { cx: W - 100 * U, cy: y + 50 * U, r: 64 * U };
+    if (!revealed && t >= it.ts) drawTimer(g, W, H, U, L.timer, it.te - t, it.te - it.ts, th, font, timerBox);
     g.restore(); return;
   }
   // tepada: banner, chapda raqam + zinapoya
