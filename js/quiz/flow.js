@@ -19,10 +19,10 @@ const TYPES_OF = {
 };
 const typesFor = P => TYPES_OF[P.topic] || [TYPE_OF[P.topic] || "pick3"];
 const ANSWER = { uz: a => `To'g'ri javob: ${a}`, "uz-Cyrl": a => `Тўғри жавоб: ${a}`, kaa: a => `Durıs juwap: ${a}`, ru: a => `Правильный ответ: ${a}`, en: a => `The correct answer is ${a}`, kk: a => `Дұрыс жауап: ${a}`, ky: a => `Туура жооп: ${a}`, tg: a => `Ҷавоби дуруст: ${a}`, tk: a => `Dogry jogap: ${a}`, de: a => `Die richtige Antwort ist ${a}`, fr: a => `La bonne réponse est ${a}`, pt: a => `A resposta certa é ${a}`, es: a => `La respuesta correcta es ${a}`, tr: a => `Doğru cevap: ${a}`, az: a => `Düzgün cavab: ${a}` };
-const ODDOUT_ANSWER = { uz: a => `Mana bu yerda ekan! ${a}`, "uz-Cyrl": a => `Мана бу ерда экан! ${a}`, kaa: a => `Mine, usı jerde eken! ${a}`, ru: a => `А вот и он! ${a}`, en: a => `There it is! ${a}`, kk: a => `Міне, осы жерде екен! ${a}`, ky: a => `Мына ушул жерде экен! ${a}`, tg: a => `Ана ҳамин ҷо будааст! ${a}`, tk: a => `Ine, şu ýerde eken! ${a}`, de: a => `Da ist es ja! ${a}`, fr: a => `Le voilà ! ${a}`, pt: a => `Está aqui! ${a}`, es: a => `¡Aquí está! ${a}`, tr: a => `İşte burada! ${a}`, az: a => `Budur, buradadır! ${a}` };
+const ODDOUT_ANSWER = { uz: "Mana bu yerda", "uz-Cyrl": "Мана бу ерда", kaa: "Mine, usı jerde", ru: "Вот здесь", en: "Here it is", kk: "Міне, осы жерде", ky: "Мына ушул жерде", tg: "Ана ҳамин ҷо", tk: "Ine, şu ýerde", de: "Hier ist es", fr: "C'est ici", pt: "Está aqui", es: "Está aquí", tr: "İşte burada", az: "Budur, burada" };
 const YESNO = { uz: ["Ha", "Yo'q"], ru: ["Да", "Нет"], en: ["Yes", "No"], kk: ["Иә", "Жоқ"], ky: ["Ооба", "Жок"], tg: ["Ҳа", "Не"], tr: ["Evet", "Hayır"], de: ["Ja", "Nein"], fr: ["Oui", "Non"], es: ["Sí", "No"], pt: ["Sim", "Não"] };
 export const answerText = (P, q) => P.settings.qtype === "detective" && q.explain ? q.explain : P.settings.qtype === "oddout"
-  ? (ODDOUT_ANSWER[P.settings.lang] || ODDOUT_ANSWER.en)(q.o?.[q.a] ?? "")
+  ? ODDOUT_ANSWER[P.settings.lang] || ODDOUT_ANSWER.en
   : (ANSWER[P.settings.lang] || ANSWER.en)(q.o?.[q.a] ?? "");
 // To'g'ri javob A/B/C (yoki A/B) orasida teng va tasodifiy taqsimlanadi: AI ko'pincha hammasini A ga qo'yadi.
 // Ketma-ket 3 ta savolda bir xil harf bo'lmaydi. «Ha/Yo'q» turida tartib o'zgarmaydi.
@@ -374,7 +374,7 @@ export function openQuiz(view, P, ctx) {
     let busy = false, actx = null, src = null;
     // diktor: savol + variantlar, keyin to'g'ri javob + qisqa izoh
     const optsText = q => ["yesno", "oddout"].includes(P.settings.qtype) ? "" : " " + (q.o || []).slice(0, nOpts(P)).map((o, k) => "ABC"[k] + ": " + String(o).replace(/[.!?]+$/, "")).join(". ") + ".";
-    const ansText = q => answerText(P, q) + (P.settings.qtype !== "detective" && q.explain ? ". " + q.explain : "");
+    const ansText = q => answerText(P, q) + (P.settings.qtype !== "detective" && P.settings.qtype !== "oddout" && q.explain ? ". " + q.explain : "");
     const lines = () => P.questions.flatMap((q, i) => [{ i, k: "vq", text: q.q + optsText(q) }, { i, k: "va", text: ansText(q) }]);
     // eski diktor ovozi yangi matn yoki boshqa ovoz manbai bilan ogohlantirishsiz qolmasin
     const clipWarn = (c, x) => !c ? "" : c.text !== undefined && c.text !== x.text ? ` <span class="pill bad" title="Matn o'zgargan — eski ovoz mos emas">matn o'zgargan</span>` : (c.src || "gemini") !== P.voice.mode ? ` <span class="pill bad" title="Bu ovoz boshqa manbadan">boshqa manba</span>` : c.exact === false ? ` <span class="pill" title="Pauzalar bo'yicha taxminiy kesim">taxminiy</span>` : "";
