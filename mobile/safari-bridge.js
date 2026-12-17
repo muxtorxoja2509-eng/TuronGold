@@ -659,14 +659,17 @@ window.turon = {
       try {
         const { wav, total } = await smallWav(url);
         const res = await gemini(textModel(), { contents: [{ parts: [{ inlineData: { mimeType: "audio/wav", data: b64(wav) } },
-          { text: `This narration (${total.toFixed(1)} s) reads ${lines.length} script lines in order. Return JSON {"starts":[number, ...]}.\n` + lines.map((l, i) => `${i + 1}. ${String(l).replace(/\s+/g, " ").trim()}`).join("\n") }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } });
+          { text: `This narration (${total.toFixed(1)} s) reads ${lines.length} script lines in order. For each line return the exact speech start and end timestamps in seconds, excluding the silence after it. Return JSON {"starts":[number, ...],"ends":[number, ...]} with exactly ${lines.length} values in each array.\n` + lines.map((l, i) => `${i + 1}. ${String(l).replace(/\s+/g, " ").trim()}`).join("\n") }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } });
         const j = JSON.parse(textOf(res).match(/\{[\s\S]*\}/)?.[0] || "{}");
         let starts = (j.starts || []).map(Number).filter(isFinite);
         if (starts.length !== lines.length) return { unavailable: "Gemini vaqtlarni topa olmadi" };
+        let ends = (j.ends || []).map(Number);
+        if (ends.length !== lines.length || ends.some((e, i) => !isFinite(e) || e <= starts[i])) ends = starts.map((s, i) => starts[i + 1] ?? total);
         starts = starts.map(s => Math.max(0, Math.min(total - .2, s)));
         for (let i = 1; i < starts.length; i++) if (starts[i] <= starts[i - 1]) starts[i] = Math.min(total - .1, starts[i - 1] + .2);
+        ends = ends.map((e, i) => Math.max(starts[i] + .2, Math.min(total, e)));
         starts[0] = 0;
-        return { starts, sure: starts.map(() => .7), total };
+        return { starts, ends, sure: starts.map(() => .7), total };
       } catch (er) { return { unavailable: er.message || String(er) }; }
     },
     words: async ({ url }) => {

@@ -53,7 +53,8 @@ function dpMatch(T, R) {
 // lines → { starts, sure, total }  (Vosk so'zlari bo'lmasa — FlowCraft Align)
 export async function alignLines(url, lines, lang) {
   const w = await turon.speech.words({ url, lang });
-  if (w?.needModel || w?.unavailable) return w;
+  if (w?.needModel) return w;
+  if (w?.unavailable) return turon.speech.align({ url, lines, lang });
   const R = (w?.words || []).map(x => ({ ...x, n: normW(x.w) })).filter(x => x.n);
   const T = [], owner = [];
   lines.forEach((l, k) => String(l).split(/\s+/).map(normW).filter(Boolean).forEach(t => { T.push(t); owner.push(k); }));
@@ -73,7 +74,13 @@ export async function alignLines(url, lines, lang) {
     for (let q = last + 1; q < i; q++) tw[q] = a + (b - a) * (q - last) / cnt;
     last = i;
   }
-  const starts = [], sure = [];
+  const starts = [], sure = [], bounds = lines.map(() => null);
+  map.forEach((j, i) => {
+    if (j < 0) return;
+    const k = owner[i], word = R[j], end = Number.isFinite(word.e) && word.e > word.s ? word.e : word.s + .16;
+    if (!bounds[k]) bounds[k] = { start: word.s, end };
+    else bounds[k].end = Math.max(bounds[k].end, end);
+  });
   lines.forEach((_, k) => {
     const idx = owner.indexOf(k);
     if (idx < 0) { starts.push(starts.at(-1) ?? 0); sure.push(0); return; }
@@ -82,7 +89,14 @@ export async function alignLines(url, lines, lang) {
   });
   starts[0] = 0;
   for (let k = 1; k < starts.length; k++) if (starts[k] < starts[k - 1] + .2) starts[k] = Math.min(total - .1, starts[k - 1] + .2);
-  return { starts, sure, total, mine: true };
+  const segs = lines.map((_, k) => {
+    const matched = bounds[k], next = bounds.slice(k + 1).find(Boolean), off = k === 0 ? 0 : Math.max(0, Math.min(total - .2, (matched?.start ?? starts[k]) - .06));
+    let end = matched ? Math.min(total, matched.end + .12) : Math.min(total, starts[k + 1] ?? total);
+    if (next && next.start > off + .2) end = Math.min(end, next.start - .02);
+    end = Math.min(total, Math.max(off + .2, end));
+    return { off, dur: Math.min(total - off, Math.max(.2, end - off)) };
+  });
+  return { starts, segs, sure, total, mine: true };
 }
 // Matn yo'q bo'lsa: so'zlarni gaplarga ajratish — gap o'rtasidan emas, eng uzun tabiiy pauzalardan bo'linadi.
 // Uzun bo'lak (> ~20 so'z yoki > 8 s) eng katta pauzasidan ikkiga bo'linadi; aniq to'xtash (> .55 s) har doim chegara.
@@ -121,9 +135,19 @@ export async function cutVoice(url, lines, lang, onStatus) {
         r = await alignLines(url, lines, lang);
       }
     }
-    if (r?.starts?.length === lines.length) {
-      const segs = r.starts.map((s, i) => ({ off: s, dur: Math.max(.2, (r.starts[i + 1] ?? r.total) - s) }));
-      const weak = r.sure.filter(x => x < .5).length;
+    if (r?.starts?.length === lines.length || r?.segs?.length === lines.length) {
+      const segs = r.segs?.length === lines.length
+        ? r.segs.map((s, i) => {
+          const off = Math.max(0, Math.min(Math.max(0, r.total - .2), Number(s.off) || 0));
+          const dur = Math.max(.2, Math.min(r.total - off, Number(s.dur) || .2));
+          return { off, dur };
+        })
+        : r.starts.map((s, i) => {
+          const off = Math.max(0, Math.min(Math.max(0, r.total - .2), Number(s) || 0));
+          const end = Number.isFinite(r.ends?.[i]) ? r.ends[i] : r.starts[i + 1] ?? r.total;
+          return { off, dur: Math.max(.2, Math.min(r.total - off, end - off)) };
+        });
+      const weak = (r.sure || []).filter(x => x < .5).length;
       return { segs, exact: true, total: r.total, note: weak ? `${weak} ta gapda ishonch past — ▶ bilan tekshiring` : "" };
     }
     if (r?.unavailable) console.warn(r.unavailable);
