@@ -123,8 +123,12 @@ export async function cutVoice(url, lines, lang, onStatus) {
     }
     if (r?.starts?.length === lines.length) {
       const segs = r.starts.map((s, i) => ({ off: s, dur: Math.max(.2, (r.starts[i + 1] ?? r.total) - s) }));
+      if (!Array.isArray(r.sure)) {
+        return { segs, exact: false, total: r.total, note: "Ovozning aniq mosligi tasdiqlanmadi — pauzalarga asoslangan taxminiy kesim ishlatildi" };
+      }
       const weak = r.sure.filter(x => x < .5).length;
-      return { segs, exact: true, total: r.total, note: weak ? `${weak} ta gapda ishonch past — ▶ bilan tekshiring` : "" };
+      const exact = weak <= Math.max(1, Math.floor(lines.length * .25));
+      return { segs, exact, total: r.total, note: exact ? (weak ? `${weak} ta gapda ishonch past — ▶ bilan tekshiring` : "") : "Ba'zi gaplar ovozga aniq mos kelmadi — pauzalarga asoslangan taxminiy kesim ishlatildi" };
     }
     if (r?.unavailable) console.warn(r.unavailable);
   } catch (er) { console.warn("align:", er); toast("Aniq bo'lish ishlamadi: " + errorText(er) + ". Pauzalar bo'yicha bo'linadi.", true); }
