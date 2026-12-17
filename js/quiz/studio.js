@@ -101,18 +101,8 @@ export function mountQuizStudio(body, P, { save, go, S }) {
       h = L.musicUrl ? `<div class="m-file">${icon("music")}<span>${esc(L.musicName || "O'z musiqam")}</span></div><div class="field"><label>Balandlik</label>${slider("music", L.vol.music, 0, 100)}</div>`
         : `<p class="faint">Musiqa yo'q.</p><button class="btn sm gold" id="mMusImp">${icon("upload")} Yuklash</button>`;
     } else if (sel?.k === "voice") {
-      const v = plan.voices[sel.n];
-      const clip = v?.i != null ? P.questions[v.i][v.k] : null;
-      tEl.textContent = v?.k === "va" ? `Javob ovozi · Savol ${v.i + 1}` : `Savol ovozi · Savol ${(v?.i ?? 0) + 1}`;
-      h = `<div class="field"><label>Balandlik</label>${slider("voice", L.vol.voice, 0, 150)}</div>`;
-      if (clip) {
-        const sourceMax = P.voice.mode === "single" ? (P.voice.single?.dur || clip.off + clip.dur) : (clip.off + clip.dur);
-        h += `<div class="field"><label>Ovozni kesish</label>
-          <div class="row"><input class="input" type="number" min="0" max="${Math.max(0, sourceMax - .1).toFixed(2)}" step=".1" data-vcut="off" value="${(clip.off || 0).toFixed(2)}" style="width:120px"><span class="muted">Boshlanish (s)</span></div>
-          <div class="row"><input class="input" type="number" min=".1" max="${sourceMax.toFixed(2)}" step=".1" data-vcut="dur" value="${(clip.dur || .1).toFixed(2)}" style="width:120px"><span class="muted">Davomiylik (s)</span></div>
-          <button class="btn sm" id="vClipP">${icon("play")} Kesimni eshitish</button></div>`;
-      }
-      h += `<button class="btn sm" id="goVoice">${icon("mic")} Ovoz bosqichi</button><p class="faint">Ovozni tinglab, boshlanish va davomiyligini shu yerda sozlashingiz mumkin.</p>`;
+      tEl.textContent = "Diktor ovozi";
+      h = `<div class="field"><label>Balandlik</label>${slider("voice", L.vol.voice, 0, 150)}</div><button class="btn sm" id="goVoice">${icon("mic")} Ovoz bosqichi</button><p class="faint">Ovozni qayta yaratish «Ovoz» bosqichida.</p>`;
     } else if (sel?.k === "intro" || sel?.k === "outro") {
       const isIn = sel.k === "intro"; tEl.textContent = isIn ? "Kirish" : "Chiqish";
       h = isIn ? `<div class="field"><label>Sarlavha</label><input class="input" id="mTitle" value="${esc(P.title)}"></div>`
@@ -267,18 +257,6 @@ export function mountQuizStudio(body, P, { save, go, S }) {
     if (tg.closest("#qImg") && sel?.k === "q") return pickImage(sel.i);
     if (tg.closest("#qImgX") && sel?.k === "q") { P.questions[sel.i].image = null; changed(); insp(); tlRender(); }
     if (tg.closest("#goVoice")) return go("voice");
-    if (tg.closest("#vClipP") && sel?.k === "voice") {
-      const v = plan.voices[sel.n], clip = v?.i != null ? P.questions[v.i][v.k] : null;
-      if (clip) {
-        stopPrev();
-        const preview = new Audio(clip.url);
-        prevAudio = preview;
-        preview.addEventListener("loadedmetadata", () => { try { preview.currentTime = Math.min(clip.off || 0, Math.max(0, preview.duration - .05)); } catch {} }, { once: true });
-        preview.play()
-          .then(() => setTimeout(() => { if (prevAudio === preview) { preview.pause(); prevAudio = null; } }, Math.max(100, (clip.dur || 1) * 1000)))
-          .catch(er => { if (prevAudio === preview) prevAudio = null; toast("Ovozni eshittirib bo'lmadi: " + (er?.message || er), true); });
-      }
-    }
     const th = tg.closest("[data-th]"); if (th) { L.theme = th.dataset.th; changed(); panel(); }
     const bgb = tg.closest("[data-bg]"); if (bgb) { if (bgb.dataset.bg === "own" && !L.bgUrl) return toast("Avval rasm yoki video yuklang", true); L.bg = bgb.dataset.bg; changed(); panel(); }
     const bi = tg.closest("#bgImg, #bgVid"); if (bi) { try { const vid = bi.id === "bgVid", [f] = await turon.media.import(P.id, vid ? "video" : "image", false); if (f) { L.bgUrl = f.url; L.bgKind = vid ? "video" : "image"; L.bg = "own"; if (!vid) await res.waitImg(f.url); changed(); panel(); if (vid) setTimeout(draw, 600); } } catch (er) { toast(errorText(er), true); } }
@@ -322,23 +300,6 @@ export function mountQuizStudio(body, P, { save, go, S }) {
   body.oninput = e => {
     const tg = e.target;
     if (tg.dataset.sl) { L.vol[tg.dataset.sl] = +tg.value; tg.nextElementSibling.textContent = tg.value + "%"; save(); commit(true); }
-    if (tg.dataset.vcut && sel?.k === "voice") {
-      const v = plan.voices[sel.n], clip = v?.i != null ? P.questions[v.i][v.k] : null;
-      if (clip) {
-        const sourceMax = P.voice.mode === "single" ? (P.voice.single?.dur || clip.off + clip.dur) : (clip.dur + (clip.off || 0));
-        if (tg.dataset.vcut === "off") {
-          clip.off = Math.max(0, Math.min(sourceMax - .1, +tg.value || 0));
-          clip.dur = Math.max(.1, Math.min(clip.dur, sourceMax - clip.off));
-        }
-        if (tg.dataset.vcut === "dur") clip.dur = Math.max(.1, Math.min(sourceMax - (clip.off || 0), +tg.value || .1));
-        clip.exact = false;
-        save();
-        replan();
-        commit(true);
-        draw();
-        tlRender();
-      }
-    }
     if (tg.id === "mTitle") { P.title = tg.value; save(); draw(); commit(true); }
     if (tg.id === "mBanner") { L.banner = tg.value; save(); draw(); commit(true); }
     if (tg.id === "mOutroT") { L.outroText = tg.value; save(); draw(); commit(true); }

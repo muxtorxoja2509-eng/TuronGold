@@ -42,27 +42,28 @@ export function quizPlan(P) {
   // Sintetik vaqt formulasi shu rejimda ishlatilmaydi — aks holda timer ovoz bilan birga siljiydi.
   const single = P.voice.mode === "single" && P.voice.single?.url && P.questions.every(q =>
     q.vq && q.va && Number.isFinite(q.vq.off) && Number.isFinite(q.vq.dur) &&
-    Number.isFinite(q.va.off) && Number.isFinite(q.va.dur));
+    Number.isFinite(q.va.off) && Number.isFinite(q.va.dur) && q.vq.exact !== false && q.va.exact !== false);
   if (single) {
-    let cursor = intro;
     P.questions.forEach((q, i) => {
       const vq = q.vq, va = q.va;
-      const s = cursor;
+      const s = intro + Math.max(0, vq.off);
       if (L.ladder && L.levelBanner && i > 0 && tierOf(P, i) !== tierOf(P, i - 1)) {
         const bd = fast ? 1.2 : 1.8;
         const bs = Math.max(intro, s - bd);
         banners.push({ s: bs, e: s, tier: tierOf(P, i) });
         ev.push({ id: "impact_boom", t: bs + .15 });
       }
-      const questionEnd = s + Math.max(.2, vq.dur);
-      const ts = questionEnd;
-      const answerReveal = ts + T;
-      const answerEnd = answerReveal + Math.max(.2, va.dur);
-      const e = answerEnd + .9;
+      const questionEnd = intro + Math.max(s - intro, vq.off + vq.dur);
+      const te = intro + Math.max(0, va.off);
+      const available = te - s;
+      const ts = Math.max(s + .2, Math.min(questionEnd, available > .35 ? te - .15 : questionEnd));
+      const nextOff = i + 1 < P.questions.length ? P.questions[i + 1].vq?.off : null;
+      const nextStart = Number.isFinite(nextOff) ? intro + Math.max(0, nextOff) : intro + P.voice.single.dur;
+      const answerReveal = Math.max(s + .2, te);
+      const e = Math.max(answerReveal + .2, Math.min(nextStart > s ? nextStart : Infinity, intro + P.voice.single.dur));
       items.push({ i, q, s, ts, te: answerReveal, e });
-      voices.push({ ...vq, i, k: "vq", t: s, exact: true }, { ...va, i, k: "va", t: answerReveal, exact: true });
+      voices.push({ ...vq, t: s, exact: true }, { ...va, t: answerReveal, exact: true });
       ev.push({ id: "whoosh_fast_03", t: s }); ev.push({ id: "ding_bell", t: answerReveal });
-      cursor = e;
     });
     const last = items.at(-1);
     t = last ? Math.max(last.e, intro + P.voice.single.dur) : intro + P.voice.single.dur;
@@ -74,7 +75,7 @@ export function quizPlan(P) {
     const vq = P.voice.mode !== "none" ? q.vq : null, va = P.voice.mode !== "none" ? q.va : null;
     const s = t, read = Math.max(fast ? 1.6 : 2.4, (vq?.dur || 0) + .4), ts = s + read, te = ts + T, rev = Math.max(fast ? 1.8 : 2.8, (va?.dur || 0) + .9), e = te + rev;
     items.push({ i, q, s, ts, te, e });
-    if (vq) voices.push({ ...vq, i, k: "vq", t: s + .25 }); if (va) voices.push({ ...va, i, k: "va", t: te });
+    if (vq) voices.push({ ...vq, t: s + .25 }); if (va) voices.push({ ...va, t: te });
     ev.push({ id: "whoosh_fast_03", t: s }); for (let k = 0; k < T; k++) ev.push({ id: "click_tick", t: ts + k }); ev.push({ id: "ding_bell", t: te });
     t = e;
   });
