@@ -19,8 +19,11 @@ const TYPES_OF = {
 };
 const typesFor = P => TYPES_OF[P.topic] || [TYPE_OF[P.topic] || "pick3"];
 const ANSWER = { uz: a => `To'g'ri javob: ${a}`, "uz-Cyrl": a => `Тўғри жавоб: ${a}`, kaa: a => `Durıs juwap: ${a}`, ru: a => `Правильный ответ: ${a}`, en: a => `The correct answer is ${a}`, kk: a => `Дұрыс жауап: ${a}`, ky: a => `Туура жооп: ${a}`, tg: a => `Ҷавоби дуруст: ${a}`, tk: a => `Dogry jogap: ${a}`, de: a => `Die richtige Antwort ist ${a}`, fr: a => `La bonne réponse est ${a}`, pt: a => `A resposta certa é ${a}`, es: a => `La respuesta correcta es ${a}`, tr: a => `Doğru cevap: ${a}`, az: a => `Düzgün cavab: ${a}` };
+const ODDOUT_ANSWER = { uz: a => `Mana bu yerda ekan! ${a}`, "uz-Cyrl": a => `Мана бу ерда экан! ${a}`, kaa: a => `Mine, usı jerde eken! ${a}`, ru: a => `А вот и он! ${a}`, en: a => `There it is! ${a}`, kk: a => `Міне, осы жерде екен! ${a}`, ky: a => `Мына ушул жерде экен! ${a}`, tg: a => `Ана ҳамин ҷо будааст! ${a}`, tk: a => `Ine, şu ýerde eken! ${a}`, de: a => `Da ist es ja! ${a}`, fr: a => `Le voilà ! ${a}`, pt: a => `Está aqui! ${a}`, es: a => `¡Aquí está! ${a}`, tr: a => `İşte burada! ${a}`, az: a => `Budur, buradadır! ${a}` };
 const YESNO = { uz: ["Ha", "Yo'q"], ru: ["Да", "Нет"], en: ["Yes", "No"], kk: ["Иә", "Жоқ"], ky: ["Ооба", "Жок"], tg: ["Ҳа", "Не"], tr: ["Evet", "Hayır"], de: ["Ja", "Nein"], fr: ["Oui", "Non"], es: ["Sí", "No"], pt: ["Sim", "Não"] };
-export const answerText = (P, q) => P.settings.qtype === "detective" && q.explain ? q.explain : (ANSWER[P.settings.lang] || ANSWER.en)(q.o?.[q.a] ?? "");
+export const answerText = (P, q) => P.settings.qtype === "detective" && q.explain ? q.explain : P.settings.qtype === "oddout"
+  ? (ODDOUT_ANSWER[P.settings.lang] || ODDOUT_ANSWER.en)(q.o?.[q.a] ?? "")
+  : (ANSWER[P.settings.lang] || ANSWER.en)(q.o?.[q.a] ?? "");
 // To'g'ri javob A/B/C (yoki A/B) orasida teng va tasodifiy taqsimlanadi: AI ko'pincha hammasini A ga qo'yadi.
 // Ketma-ket 3 ta savolda bir xil harf bo'lmaydi. «Ha/Yo'q» turida tartib o'zgarmaydi.
 export function spreadAnswers(qs, qtype) {

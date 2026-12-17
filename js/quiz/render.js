@@ -271,16 +271,23 @@ function drawQuestion(g, W, H, U, P, it, t, res, th, font) {
     const rect = imageCard(g, im, x, y, w, h, U, { fit: "contain", radius: 24 });
     if (revealed && q.answerPoint && rect) {
       const cx = rect.x + q.answerPoint.x * rect.w, cy = rect.y + q.answerPoint.y * rect.h;
-      const radius = Math.max(22 * U, Math.min(rect.w, rect.h) * .065) * backOut(clamp01(rp / .35));
-      g.save(); g.globalAlpha = clamp01(rp / .2); g.beginPath(); g.arc(cx, cy, radius, 0, Math.PI * 2);
-      g.strokeStyle = "#fff"; g.lineWidth = 12 * U; g.shadowColor = "#16a34a"; g.shadowBlur = 28 * U; g.stroke();
-      g.shadowBlur = 0; g.strokeStyle = "#22c55e"; g.lineWidth = 7 * U; g.stroke(); g.restore();
-      if (q.o?.[q.a]) {
-        const label = q.o[q.a], ch = 48 * U, cw = Math.min(W * .72, Math.max(180 * U, label.length * 22 * U + 54 * U));
-        const lx = (W - cw) / 2, ly = y + h + 8 * U;
-        g.save(); g.globalAlpha = rp; rr(g, lx, ly, cw, ch, ch / 2); g.fillStyle = "#22c55e"; g.fill();
-        g.fillStyle = "#fff"; g.font = `800 ${24 * U}px ${FONT_STACK(font)}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, W / 2, ly + ch / 2); g.restore();
+      const iw = im?.naturalWidth || im?.width, ih = im?.naturalHeight || im?.height;
+      const radius = Math.max(30 * U, Math.min(rect.w, rect.h) * .2) * backOut(clamp01(rp / .35));
+      const pop = clamp01(rp / .2);
+      g.save(); g.globalAlpha = pop; rr(g, rect.x, rect.y, rect.w, rect.h, 18 * U); g.clip();
+      g.fillStyle = "rgba(255,255,255,.68)"; g.fillRect(rect.x, rect.y, rect.w, rect.h); g.restore();
+      if (iw && ih) {
+        const crop = Math.min(iw, ih) * .16;
+        const sx = Math.max(0, Math.min(iw - crop, q.answerPoint.x * iw - crop / 2));
+        const sy = Math.max(0, Math.min(ih - crop, q.answerPoint.y * ih - crop / 2));
+        const scale = backOut(clamp01(rp / .35));
+        g.save(); g.globalAlpha = pop; g.translate(cx, cy); g.scale(scale, scale);
+        g.beginPath(); g.arc(0, 0, radius, 0, Math.PI * 2); g.fillStyle = "#fff"; g.shadowColor = "rgba(0,0,0,.4)"; g.shadowBlur = 20 * U; g.fill(); g.shadowColor = "transparent"; g.clip();
+        g.drawImage(im, sx, sy, crop, crop, -radius, -radius, radius * 2, radius * 2); g.restore();
       }
+      g.save(); g.globalAlpha = pop; g.beginPath(); g.arc(cx, cy, radius, 0, Math.PI * 2);
+      g.lineWidth = 14 * U; g.strokeStyle = "#fff"; g.shadowColor = "#16a34a"; g.shadowBlur = 28 * U; g.stroke();
+      g.shadowBlur = 0; g.lineWidth = 8 * U; g.strokeStyle = "#22c55e"; g.stroke(); g.restore();
     }
     const timerBox = L.timer === "bar"
       ? { x: W * .2, w: W * .6, y: H - 74 * U }
