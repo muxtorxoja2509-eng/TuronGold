@@ -38,44 +38,12 @@ export const tierOf = (P, i) => { const q = P.questions[i]; if (q && Number.isIn
 export function quizPlan(P) {
   const L = P.look, fast = !!P.settings.fast, T = fast ? Math.min(+P.settings.timer || 3, 3) : +P.settings.timer || 5, items = [], voices = [], ev = [], banners = []; let t = 0;
   const intro = L.intro ? (fast ? 2.4 : 3.2) : 0; t = intro;
-  // Bir fayldagi tayyor ovoz: har bir kesimning asl audiodagi vaqti asosiy sinxronizatsiya manbasi.
-  // Sintetik vaqt formulasi shu rejimda ishlatilmaydi — aks holda timer ovoz bilan birga siljiydi.
-  const single = P.voice.mode === "single" && P.voice.single?.url && P.questions.every(q =>
-    q.vq && q.va && Number.isFinite(q.vq.off) && Number.isFinite(q.vq.dur) &&
-    Number.isFinite(q.va.off) && Number.isFinite(q.va.dur) && q.vq.exact !== false && q.va.exact !== false);
-  if (single) {
-    P.questions.forEach((q, i) => {
-      const vq = q.vq, va = q.va;
-      const s = intro + Math.max(0, vq.off);
-      if (L.ladder && L.levelBanner && i > 0 && tierOf(P, i) !== tierOf(P, i - 1)) {
-        const bd = fast ? 1.2 : 1.8;
-        const bs = Math.max(intro, s - bd);
-        banners.push({ s: bs, e: s, tier: tierOf(P, i) });
-        ev.push({ id: "impact_boom", t: bs + .15 });
-      }
-      const questionEnd = intro + Math.max(s - intro, vq.off + vq.dur);
-      const te = intro + Math.max(0, va.off);
-      const available = te - s;
-      const ts = Math.max(s + .2, Math.min(questionEnd, available > .35 ? te - .15 : questionEnd));
-      const nextOff = i + 1 < P.questions.length ? P.questions[i + 1].vq?.off : null;
-      const nextStart = Number.isFinite(nextOff) ? intro + Math.max(0, nextOff) : intro + P.voice.single.dur;
-      const answerReveal = Math.max(s + .2, te);
-      const e = Math.max(answerReveal + .2, Math.min(nextStart > s ? nextStart : Infinity, intro + P.voice.single.dur));
-      items.push({ i, q, s, ts, te: answerReveal, e });
-      voices.push({ ...vq, t: s, exact: true }, { ...va, t: answerReveal, exact: true });
-      ev.push({ id: "whoosh_fast_03", t: s }); ev.push({ id: "ding_bell", t: answerReveal });
-    });
-    const last = items.at(-1);
-    t = last ? Math.max(last.e, intro + P.voice.single.dur) : intro + P.voice.single.dur;
-    const outro = L.outro ? (fast ? 3 : 4.5) : 0;
-    return { intro, items, voices, ev, banners, outroS: t, total: Math.max(1, t + outro) };
-  }
   P.questions.forEach((q, i) => {
     if (L.ladder && L.levelBanner && i > 0 && tierOf(P, i) !== tierOf(P, i - 1)) { const bd = fast ? 1.2 : 1.8; banners.push({ s: t, e: t + bd, tier: tierOf(P, i) }); ev.push({ id: "impact_boom", t: t + .15 }); t += bd; }
     const vq = P.voice.mode !== "none" ? q.vq : null, va = P.voice.mode !== "none" ? q.va : null;
     const s = t, read = Math.max(fast ? 1.6 : 2.4, (vq?.dur || 0) + .4), ts = s + read, te = ts + T, rev = Math.max(fast ? 1.8 : 2.8, (va?.dur || 0) + .9), e = te + rev;
     items.push({ i, q, s, ts, te, e });
-    if (vq) voices.push({ ...vq, t: s + .25 }); if (va) voices.push({ ...va, t: te });
+    if (vq) voices.push({ ...vq, t: s + .25 }); if (va) voices.push({ ...va, t: te + .35 });
     ev.push({ id: "whoosh_fast_03", t: s }); for (let k = 0; k < T; k++) ev.push({ id: "click_tick", t: ts + k }); ev.push({ id: "ding_bell", t: te });
     t = e;
   });
