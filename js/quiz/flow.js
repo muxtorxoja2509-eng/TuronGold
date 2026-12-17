@@ -383,7 +383,7 @@ export function openQuiz(view, P, ctx) {
         ${P.voice.mode === "gemini" ? `<div class="box stack" style="margin:12px 0"><div class="row"><label class="lbl-sm">Diktor</label><select class="input" id="vName" style="width:260px">${VOICES.map(([n, d]) => `<option value="${n}" ${P.voice.name === n ? "selected" : ""}>${n.startsWith("az:") ? d : n + " — " + d}</option>`).join("")}</select>
           <button class="btn gold" id="vGen" ${busy ? "disabled" : ""}>${busy ? '<span class="spin"></span> Yaratilmoqda…' : icon("sparkle") + " Yetishmaganlarini yaratish"}</button></div><div class="err-msg" id="vErr"></div></div>` : ""}
         ${P.voice.mode === "single" ? `<div class="box stack" style="margin:12px 0"><b>Matnni nusxalang → o'qib yozdiring (gaplar orasida qisqa pauza) → audioni yuklang — dastur gaplarga o'zi bo'ladi</b>
-          <div class="row"><button class="btn" id="vCopy">${icon("copy")} Matnni nusxalash</button><button class="btn gold" id="vImp" ${busy ? "disabled" : ""}>${busy ? '<span class="spin"></span> Bo\'linmoqda…' : icon("upload") + " Audio yuklash"}</button>${P.voice.single ? `<span class="muted">${esc(P.voice.single.name)}</span>` : ""}</div></div>` : ""}
+          <div class="row"><button class="btn" id="vCopy">${icon("copy")} Matnni nusxalash</button><button class="btn gold" id="vImp" ${busy ? "disabled" : ""}>${busy ? '<span class="spin"></span> Bo\'linmoqda…' : icon("upload") + " Audio yuklash"}</button>${P.voice.single ? `<button class="btn" id="vRecut" ${busy ? "disabled" : ""}>${icon("refresh")} Qayta bo'lish</button><span class="muted">${esc(P.voice.single.name)}</span>` : ""}</div></div>` : ""}
         ${P.voice.mode !== "none" ? `<div class="box"><div class="vlines">${L.map((x, n) => { const c = P.questions[x.i][x.k]; return `<div class="vline"><span class="qnum">${x.i + 1}${x.k === "va" ? "✓" : ""}</span><span class="vtext">${esc(x.text)}</span><span class="vdur">${c ? fmt(c.dur) : '<span class="faint">—</span>'}${clipWarn(c, x)}</span><button class="icon-btn sm" data-vp="${n}" ${c ? "" : "disabled"}>${icon("play")}</button></div>`; }).join("")}</div></div>` : ""}</div>${foot("questions", "studio", "Montajga o'tish")}`;
       body.querySelectorAll("[data-go2]").forEach(b => { b.onclick = () => go(b.dataset.go2); }); paintIcons(body);
     };
@@ -396,6 +396,15 @@ export function openQuiz(view, P, ctx) {
         return; }
       if (tg.closest("#vCopy")) copyText(L.map(x => x.text).join("\n"));
       const vp = tg.closest("[data-vp]"); if (vp) { const x = L[+vp.dataset.vp]; play(P.questions[x.i][x.k]); }
+      if (tg.closest("#vRecut") && !busy && P.voice.single?.url) {
+        busy = true; render();
+        try {
+          const r = await cutVoice(P.voice.single.url, L.map(x => x.text), P.settings.lang);
+          L.forEach((x, n) => { P.questions[x.i][x.k] = { url: P.voice.single.url, off: r.segs[n].off, dur: r.segs[n].dur, src: "single", text: x.text, exact: !!r.exact }; });
+          save(); toast(r.exact ? `${L.length} ta qator qayta aniq bo'lindi` : `Taxminiy kesim — kadrlar bilan to'liq sinxron emas. ${r.note || ""}`, !r.exact);
+        } catch (er) { toast(errorText(er), true); }
+        busy = false; render(); return;
+      }
       if (tg.closest("#vImp") && !busy) {
         try { const [f] = await turon.media.import(P.id, "audio", false); if (!f) return; busy = true; render();
           P.voice.single = { url: f.url, name: f.name, dur: await durationOf(f.url) };
