@@ -52,6 +52,36 @@ function dpMatch(T, R) {
 }
 // lines → { starts, sure, total }  (Vosk so'zlari bo'lmasa — FlowCraft Align)
 export async function alignLines(url, lines, lang) {
+  // Birinchi navbatda scriptdagi gaplarning o'zlarini izlaymiz.
+  // Buyuk transkriptga tayanib, qatorlar orasida bosqichma-bosqich siljishni
+  // oldini oladi (xususan bayroq/davlat nomlari ko'p bo'lgan quizlarda).
+  const fc = await turon.speech.align({ url, lines, lang }).catch(() => null);
+  if (fc?.starts?.length === lines.length) {
+    const total = Number.isFinite(fc.total) ? fc.total : 0;
+    const starts = fc.starts.map((v, i) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.max(0, n) : 0;
+    });
+    const ends = Array.from({ length: lines.length }, (_, i) => {
+      const n = Number(fc.ends?.[i]);
+      const fallback = i + 1 < starts.length ? starts[i + 1] : total;
+      return Number.isFinite(n) ? Math.max(starts[i] + .2, n) : fallback;
+    });
+    starts[0] = 0;
+    for (let i = 1; i < starts.length; i++) {
+      if (starts[i] < starts[i - 1] + .1) starts[i] = starts[i - 1] + .1;
+      if (total) starts[i] = Math.min(total - .2, starts[i]);
+    }
+    const segs = lines.map((_, i) => {
+      const off = i === 0 ? 0 : Math.max(0, starts[i] - .06);
+      let end = ends[i];
+      if (i + 1 < starts.length) end = Math.min(end, starts[i + 1] - .02);
+      end = total ? Math.min(total, end) : end;
+      return { off, dur: Math.max(.2, end - off) };
+    });
+    return { starts, ends, segs, sure: Array.from({ length: lines.length }, () => .75), total, lineAlign: true };
+  }
+
   const w = await turon.speech.words({ url, lang });
   if (w?.needModel) return w;
   if (w?.unavailable) return turon.speech.align({ url, lines, lang });
