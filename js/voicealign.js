@@ -63,7 +63,6 @@ export async function alignLines(url, lines, lang) {
   if (T.length * R.length > 16e6) return turon.speech.align({ url, lines, lang });
   const map = dpMatch(T, R.map(x => x.n)), total = w.total;
   const matched = map.filter(x => x >= 0).length;
-  if (matched < T.length * .25) { const fc = await turon.speech.align({ url, lines, lang }).catch(() => null); if (fc?.starts?.length === lines.length) return fc; }
   // har so'z uchun vaqt: mos kelganiga aniq, qolganlariga qo'shnilar orasida taqsimlab
   const tw = new Array(T.length).fill(null);
   map.forEach((j, i) => { if (j >= 0) tw[i] = R[j].s; });
@@ -87,6 +86,10 @@ export async function alignLines(url, lines, lang) {
     const words = owner.reduce((n, o, q) => n + (o === k ? 1 : 0), 0), ok = owner.reduce((n, o, q) => n + (o === k && map[q] >= 0 ? 1 : 0), 0);
     starts.push(Math.max(0, tw[idx] - .08)); sure.push(words ? ok / words : 0);
   });
+  if (matched < T.length * .25 || sure.some(x => x < .5)) {
+    const fc = await turon.speech.align({ url, lines, lang }).catch(() => null);
+    if (fc?.starts?.length === lines.length) return fc;
+  }
   starts[0] = 0;
   for (let k = 1; k < starts.length; k++) if (starts[k] < starts[k - 1] + .2) starts[k] = Math.min(total - .1, starts[k - 1] + .2);
   const segs = lines.map((_, k) => {
@@ -148,7 +151,7 @@ export async function cutVoice(url, lines, lang, onStatus) {
           return { off, dur: Math.max(.2, Math.min(r.total - off, end - off)) };
         });
       const weak = (r.sure || []).filter(x => x < .5).length;
-      return { segs, exact: true, total: r.total, note: weak ? `${weak} ta gapda ishonch past — ▶ bilan tekshiring` : "" };
+      return { segs, exact: weak === 0, total: r.total, note: weak ? `${weak} ta gapda ishonch past — ▶ bilan tekshiring` : "" };
     }
     if (r?.unavailable) console.warn(r.unavailable);
   } catch (er) { console.warn("align:", er); toast("Aniq bo'lish ishlamadi: " + errorText(er) + ". Pauzalar bo'yicha bo'linadi.", true); }

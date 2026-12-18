@@ -377,7 +377,7 @@ export function openQuiz(view, P, ctx) {
     const ansText = q => answerText(P, q) + (P.settings.qtype !== "detective" && P.settings.qtype !== "oddout" && q.explain ? ". " + q.explain : "");
     const lines = () => P.questions.flatMap((q, i) => [{ i, k: "vq", text: q.q + optsText(q) }, { i, k: "va", text: ansText(q) }]);
     // eski diktor ovozi yangi matn yoki boshqa ovoz manbai bilan ogohlantirishsiz qolmasin
-    const clipWarn = (c, x) => !c ? "" : c.text !== undefined && c.text !== x.text ? ` <span class="pill bad" title="Matn o'zgargan — eski ovoz mos emas">matn o'zgargan</span>` : (c.src || "gemini") !== P.voice.mode ? ` <span class="pill bad" title="Bu ovoz boshqa manbadan">boshqa manba</span>` : c.exact === false ? ` <span class="pill" title="Pauzalar bo'yicha taxminiy kesim">taxminiy</span>` : "";
+    const clipWarn = (c, x) => !c ? "" : c.text !== undefined && c.text !== x.text ? ` <span class="pill bad" title="Matn o'zgargan — eski ovoz mos emas">matn o'zgargan</span>` : (c.src || "gemini") !== P.voice.mode ? ` <span class="pill bad" title="Bu ovoz boshqa manbadan">boshqa manba</span>` : c.exact === false ? ` <span class="pill" title="Ovoz qatorga aniq mos kelmadi — eshitib tekshiring">tekshiring</span>` : "";
     const play = async c => { try { src?.stop(); actx = actx || new AudioContext(); const b = await loadBuffer(c.url); src = actx.createBufferSource(); src.buffer = b; src.connect(actx.destination); src.start(0, c.off || 0, c.dur); } catch (er) { toast(errorText(er), true); } };
     const render = () => {
       const L = lines(), have = L.filter(x => P.questions[x.i][x.k]).length;
@@ -404,7 +404,7 @@ export function openQuiz(view, P, ctx) {
         try {
           const r = await cutVoice(P.voice.single.url, L.map(x => x.text), P.settings.lang);
           L.forEach((x, n) => { P.questions[x.i][x.k] = { url: P.voice.single.url, off: r.segs[n].off, dur: r.segs[n].dur, src: "single", text: x.text, exact: !!r.exact }; });
-          save(); toast(r.exact ? `${L.length} ta qator qayta aniq bo'lindi` : `Taxminiy kesim — kadrlar bilan to'liq sinxron emas. ${r.note || ""}`, !r.exact);
+          save(); toast(r.exact ? `${L.length} ta qator qayta aniq bo'lindi` : `Kesim aniqligi past — kadrlar bilan to'liq sinxron bo'lmasligi mumkin. ${r.note || "▶ bilan tekshiring"}`, !r.exact);
         } catch (er) { toast(errorText(er), true); }
         busy = false; render(); return;
       }
@@ -412,7 +412,7 @@ export function openQuiz(view, P, ctx) {
         try { const [f] = await turon.media.import(P.id, "audio", false); if (!f) return; busy = true; render();
           P.voice.single = { url: f.url, name: f.name, dur: await durationOf(f.url) };
           const r = await cutVoice(f.url, L.map(x => x.text), P.settings.lang);
-          L.forEach((x, n) => { P.questions[x.i][x.k] = { url: f.url, off: r.segs[n].off, dur: r.segs[n].dur, src: "single", text: x.text, exact: !!r.exact }; }); save(); toast(r.exact ? `${L.length} ta qator matn bo'yicha aniq bo'lindi` : `Taxminiy kesim (pauzalar bo'yicha) — aniq sinxron emas. ${r.note || ""}`, !r.exact);
+          L.forEach((x, n) => { P.questions[x.i][x.k] = { url: f.url, off: r.segs[n].off, dur: r.segs[n].dur, src: "single", text: x.text, exact: !!r.exact }; }); save(); toast(r.exact ? `${L.length} ta qator matn bo'yicha aniq bo'lindi` : `Kesim aniqligi past — kadrlar bilan to'liq sinxron bo'lmasligi mumkin. ${r.note || "▶ bilan tekshiring"}`, !r.exact);
         } catch (er) { toast(errorText(er), true); }
         busy = false; render();
       }
