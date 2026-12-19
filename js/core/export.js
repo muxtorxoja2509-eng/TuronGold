@@ -298,7 +298,14 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
   }
   document.body.appendChild(dock); JOB = { ctrl, dock };
   const step = dock.querySelector(".rd-step"), bar = dock.querySelector(".progress i"), pb = dock.querySelector(".progress");
-  const shareText = st => st === "shared" ? t("Ulashildi ✓") : st === "downloaded" ? t("MP4 video yuklab olindi ✓") : st === "cancelled" ? t("Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.") : st === "error" ? t("Ulashishda xato — qayta urinib ko'ring.") : "";
+  const shareText = st => {
+    if (st === "shared") return t("Ulashildi ✓");
+    if (typeof st === "string" && st.startsWith("downloaded:")) return `${t("MP4 video yuklandi, lekin ulashish oynasi ochilmadi.")} (${st.slice("downloaded:".length)})`;
+    if (st === "downloaded") return t("MP4 video yuklab olindi ✓");
+    if (st === "cancelled") return t("Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.");
+    if (st === "error") return t("Ulashishda xato — qayta urinib ko'ring.");
+    return "";
+  };
   dock.onclick = e => { const b = e.target.closest("[data-rd]"); if (!b) return; const k = b.dataset.rd;
     if (k === "stop") { ctrl.abort(); b.disabled = true; step.textContent = t("To'xtatilmoqda…"); }
     if (k === "min") dock.classList.toggle("mini"); if (k === "x") dock.remove();
