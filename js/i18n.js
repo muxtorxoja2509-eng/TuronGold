@@ -115,8 +115,6 @@ Ilova ichiga saqlandi (Galereyaga saqlanmadi)|Сохранено в прилож
 Ulashildi ✓|Отправлено ✓|Shared ✓||||
 Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.|Отправка отменена — видео готово, можно отправить снова.|Sharing cancelled — the video is ready; you can share it again.||||
 Ulashishda xato — qayta urinib ko'ring.|Ошибка отправки — попробуйте снова.|Sharing failed — try again.||||
-Faylni saqlash oynasi ochildi — Videoni saqlang.|Открылось окно сохранения файла — сохраните видео.|The file save sheet opened — save the video.||||
-Saqlash / Ulashish tugmasini bosing, iPhone oynasidan «Videoni saqlash»ni tanlang|Нажмите «Сохранить / Поделиться», затем выберите «Сохранить видео» в меню iPhone|Tap Save / Share, then choose Save Video in the iPhone share sheet||||
 Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang|Готово — выберите «Сохранить видео» в меню «Поделиться»|Ready — choose “Save Video” from the Share menu||||
 Render tugagach videoni ko'rib, Ulashish orqali Galereyaga saqlang.|После рендера просмотрите видео и сохраните в галерею через «Поделиться».|Preview the finished video, then save it to Photos from Share.||||
 Video tayyor|Видео готово|Video ready||||
