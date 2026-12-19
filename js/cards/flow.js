@@ -256,7 +256,7 @@ Write "badge", "title" and "desc" in ${L}. Return only JSON {"title":"catchy vid
     }
     async function doExport() {
       pause(); stopPrev();
-      runExport(P, Ps => { const P = Ps, L = Ps.look, plan = cardsPlan(Ps); return { plan, draw: (c, tt) => drawCards(c, tt, P, plan, res), prepare: async () => { await Promise.all([loadFont("Montserrat"), loadFont("Inter")]); await prepareCards(P, res); }, audio: () => renderWav(plan.total, (ctx, t1, out) => scheduleCards(ctx, P, plan, t1, out), document.documentElement.classList.contains("mobile") ? 24000 : undefined, document.documentElement.classList.contains("mobile") ? 1 : 2) }; }, { save, after: () => {  }, seo: () => go("seo") });
+      runExport(P, Ps => { const P = Ps, L = Ps.look, plan = cardsPlan(Ps); return { plan, draw: (c, tt) => drawCards(c, tt, P, plan, res), prepare: async () => { await Promise.all([loadFont("Montserrat"), loadFont("Inter")]); await prepareCards(P, res); }, audio: () => renderWav(plan.total, (ctx, t1, out) => scheduleCards(ctx, P, plan, t1, out)) }; }, { save, after: () => {  }, seo: () => go("seo") });
     }
     ex.onclick = async e => { const q = e.target.closest("#mQ button"); if (q) { P.export.quality = q.dataset.v; save(); ex.innerHTML = exHtml(); paintIcons(ex); } if (e.target.closest("#mExp, #mQual")) { const miss = P.items.filter(x => !x.image).length; if (miss && !await confirmBox("Rasmsiz kartochkalar bor", miss + " ta kartochkada rasm yo'q — ular raqamli fon bilan chiqadi. Baribir eksport qilinsinmi?", "Eksport")) return; doExport(); } };
     body.addEventListener("click", e => { if (tab === "music") musicLibEvent(e, L, rd => { if (rd) changed(); else panel(); }); });

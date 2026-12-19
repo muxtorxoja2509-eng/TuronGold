@@ -143,14 +143,14 @@ const abortErr = () => new DOMException("Bekor qilindi", "AbortError");
 // Telefonda ovoz butun xotirada yig'iladi — shu uzunlikdan oshsa eksport boshlanmasdan oldin ogohlantiriladi
 export const MOBILE_MAX_SECONDS = 20 * 60;
 export async function exportVideo(P, { onProgress, signal, eng }) {
-  const plan = eng.plan, longMobile = MOBILE() && plan.total > 10 * 60;
+  const plan = eng.plan, longMobile = MOBILE() && plan.total > 15 * 60;
   const sizeProject = longMobile ? { ...P, export: { ...P.export, quality: "720p" } } : P;
   const { w, h } = exportSize(sizeProject);
   const requestedFps = FPS_LIST.includes(+P.export?.fps) ? +P.export.fps : 30;
-  const fps = longMobile ? Math.min(requestedFps, 24) : requestedFps;
+  const fps = longMobile ? Math.min(requestedFps, 30) : requestedFps;
   const check = () => { if (signal?.aborted) throw abortErr(); };
   if (MOBILE() && plan.total > MOBILE_MAX_SECONDS) throw new Error(`Telefonda eng uzuni ${MOBILE_MAX_SECONDS / 60} daqiqa (ovoz xotirada yig'iladi). Videoni qismlarga bo'ling yoki kompyuter versiyasida eksport qiling.`);
-  if (longMobile) onProgress("Uzun video: telefon xotirasini tejash uchun 720p, 24 FPS rejimi tanlandi…", 0);
+  if (longMobile) onProgress("Uzun video: telefon xotirasini tejash uchun 720p, 30 FPS rejimi tanlandi…", 0);
   // kodlovchi bu o'lcham/FPS ni qo'llashini material tayyorlashdan OLDIN tekshiramiz (4K/60 va h.k.)
   const { _hw, ...config } = await pickConfig(w, h, fps, P.export?.accel || "gpu", longMobile ? 2.5e6 : null);
   const target = await turon.export.pick(P.name);
@@ -240,7 +240,7 @@ export const exportBusy = () => !!JOB;
 function askOptions(P, duration) {
   return new Promise(res => {
     const m = document.querySelector("#modal"), card = document.querySelector("#modalCard"), opener = document.activeElement; let o = { fps: +P.export.fps || 30, accel: P.export.accel || "gpu" };
-    const longMobile = MOBILE() && duration > 10 * 60;
+    const longMobile = MOBILE() && duration > 15 * 60;
     try { const s = JSON.parse(localStorage.getItem("tg-export") || "{}"); if (!P.export.fps && s.fps) o.fps = s.fps; if (!P.export.accel && s.accel) o.accel = s.accel; } catch {}
     const QD = { "720p": "Tez · kichik fayl", "1080p": "YouTube uchun", "4K": "Eng tiniq · sekin" }, FD = { 24: "Kino", 30: "Odatiy", 60: "Juda silliq" };
     if (MOBILE() && !QUALITIES[P.export.quality]) P.export.quality = "1080p";
@@ -250,7 +250,7 @@ function askOptions(P, duration) {
       <p class="ex-l">${t("Sifat")}</p><div class="ex-tiles" id="exQ">${Object.keys(QUALITIES).map(q => `<button data-v="${q}" class="${(longMobile ? q === "720p" : P.export.quality === q) ? "on" : ""}"${longMobile && q !== "720p" ? " disabled" : ""}><b>${q}</b><small>${t(QD[q] || "")}</small></button>`).join("")}</div>
       <p class="ex-l">${t("Kadr tezligi")}</p><div class="ex-tiles" id="exFps">${(longMobile ? [24, 30] : [24, 30, 60]).map(f => `<button data-v="${f}" class="${o.fps === f ? "on" : ""}"><b>${f} FPS</b><small>${t(FD[f])}</small></button>`).join("")}</div>
       <p class="faint ex-cap" id="exCap" role="status" aria-live="polite"></p>
-      <p class="faint">${longMobile ? t("10 daqiqadan uzun video telefon xotirasini tejash uchun 720p va ko'pi bilan 24 FPS da render qilinadi.") + " " : ""}${t("Telefonda eng uzuni")} ${MOBILE_MAX_SECONDS / 60} ${t("daqiqa")}. ${t("Render tugagach videoni ko'rib, Ulashish orqali Galereyaga saqlang.")}</p>
+      <p class="faint">${longMobile ? t("15 daqiqadan uzun video telefon xotirasini tejash uchun 720p va ko'pi bilan 30 FPS da render qilinadi.") + " " : ""}${t("Telefonda eng uzuni")} ${MOBILE_MAX_SECONDS / 60} ${t("daqiqa")}. ${t("Render tugagach videoni ko'rib, Ulashish orqali Galereyaga saqlang.")}</p>
       <div class="ex-act"><button class="btn gold" id="exGo">${t("Saqlashni boshlash")}</button><button class="btn ghost" id="exNo">${t("Bekor qilish")}</button></div>`; card.classList.add("ex-card"); capCheck(); };
     const paint = () => MOBILE() ? paintM() : paintD();
     const paintD = () => { card.innerHTML = `<h3 id="exTitle">${t("Eksport sozlamalari")}</h3>
@@ -298,7 +298,7 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
   }
   document.body.appendChild(dock); JOB = { ctrl, dock };
   const step = dock.querySelector(".rd-step"), bar = dock.querySelector(".progress i"), pb = dock.querySelector(".progress");
-  const shareText = st => st === "shared" ? t("Ulashildi ✓") : st === "downloaded" ? t("Fayl yuklab olindi — Files orqali oching.") : st === "cancelled" ? t("Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.") : st === "error" ? t("Ulashishda xato — qayta urinib ko'ring.") : "";
+  const shareText = st => st === "shared" ? t("Ulashildi ✓") : st === "cancelled" ? t("Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.") : st === "error" ? t("Ulashishda xato — qayta urinib ko'ring.") : "";
   dock.onclick = e => { const b = e.target.closest("[data-rd]"); if (!b) return; const k = b.dataset.rd;
     if (k === "stop") { ctrl.abort(); b.disabled = true; step.textContent = t("To'xtatilmoqda…"); }
     if (k === "min") dock.classList.toggle("mini"); if (k === "x") dock.remove();
