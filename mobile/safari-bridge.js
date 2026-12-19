@@ -441,13 +441,26 @@ async function shareExportedVideo(urlOrName) {
   const entry = exportedBlobs.get(urlOrName) || [...exportedBlobs.values()].pop();
   if (!entry) return "error";
   try {
-    const file = new File([entry.blob], entry.name, { type: "video/mp4" });
-    if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ title: "Turon Gold video", files: [file] }); return "shared"; }
-      catch (er) { if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled"; }
+    const file = new File([entry.blob], entry.name, { type: "video/mp4", lastModified: Date.now() });
+    if (typeof navigator.share === "function") {
+      const supported = typeof navigator.canShare === "function"
+        ? navigator.canShare({ files: [file] })
+        : null;
+      try {
+        await navigator.share({ files: [file] });
+        return "shared";
+      } catch (er) {
+        if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled";
+        downloadBlob(entry.blob, entry.name);
+        return `downloaded:${er?.name || "share-error"}${supported === false ? ":files-unsupported" : ""}`;
+      }
     }
+    downloadBlob(entry.blob, entry.name);
+    return "downloaded:share-unavailable";
   } catch (er) {
     if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled";
+    downloadBlob(entry.blob, entry.name);
+    return `downloaded:${er?.name || "file-error"}`;
   }
 }
 
