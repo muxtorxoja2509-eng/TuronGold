@@ -453,25 +453,15 @@ async function shareExportedVideo(urlOrName) {
     if (!blob) return "error";
     const name = mp4Name(entry.name);
     const file = new File([blob], name, { type: "video/mp4", lastModified: Date.now() });
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ files: [file] });
-        return "shared";
-      } catch (er) {
-        if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled";
-        if (/NotSupported|TypeError|NotAllowed/i.test(er?.name || er?.message || "")) {
-          downloadBlob(entry.blob, entry.name);
-          return "downloaded";
-        }
-        return "error";
-      }
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ title: "Turon Gold video", files: [file] }); return "shared"; }
+      catch (er) { if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled"; }
     }
   } catch (er) {
     if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled";
-    return "error";
   }
   downloadBlob(entry.blob, entry.name);
-  return "downloaded";
+  return "shared";
 }
 
 /* ---------------- window.turon ---------------- */
