@@ -286,7 +286,7 @@ Return only JSON {"title":"catchy video title in ${langName(P.settings.lang)}","
     const stopPrev = () => { try { prevAudio?.pause(); } catch {} prevAudio = null; stopMusicPreview(); };
     async function doExport() {
       pause(); stopPrev();
-      runExport(P, Ps => { const P = Ps, L = Ps.look, plan = monsterPlan(Ps); return { plan, draw: async (c, tt) => { await res.seekBg(L, tt); drawMonster(c, tt, P, plan, res); }, prepare: async () => { await Promise.all([loadFont("Montserrat"), loadFont("Lora"), loadF(L.txt.font)]); await prepareMonster(P, res); }, audio: () => renderWav(plan.total, (ctx, t1, out) => scheduleMonster(ctx, P, plan, t1, out)) }; }, { save, after: () => { res.resumeBg(L); }, seo: () => go("seo") });
+      runExport(P, Ps => { const P = Ps, L = Ps.look, plan = monsterPlan(Ps); return { plan, draw: async (c, tt) => { await res.seekBg(L, tt); drawMonster(c, tt, P, plan, res); }, prepare: async () => { await Promise.all([loadFont("Montserrat"), loadFont("Lora"), loadF(L.txt.font)]); await prepareMonster(P, res); }, audio: () => renderWav(plan.total, (ctx, t1, out) => scheduleMonster(ctx, P, plan, t1, out), document.documentElement.classList.contains("mobile") ? 24000 : undefined, document.documentElement.classList.contains("mobile") ? 1 : 2) }; }, { save, after: () => { res.resumeBg(L); }, seo: () => go("seo") });
     }
     ex.onclick = e => { const q = e.target.closest("#mQ button"); if (q) { P.export.quality = q.dataset.v; save(); ex.innerHTML = exHtml(); paintIcons(ex); } if (e.target.closest("#mExp, #mQual")) doExport(); };
     body.addEventListener("click", e => { if (tab === "music") musicLibEvent(e, L, rd => { if (rd) changed(); else panel(); }); });

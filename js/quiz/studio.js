@@ -219,7 +219,7 @@ export function mountQuizStudio(body, P, { save, go, S }) {
 
   async function doExport() {
     pause(); stopPrev();
-    runExport(P, Ps => { const P = Ps, L = Ps.look, plan = quizPlan(Ps); return { plan, draw: async (c, tt) => { if (L.bg === "own") await res.seekBg(L, tt); drawQuiz(c, tt, P, plan, res); }, prepare: async () => { await loadFont(L.font); await prepareQuiz(P, res); }, audio: () => renderWav(plan.total, (ctx2, t1, out) => scheduleQuiz(ctx2, P, plan, t1, out)) }; }, { save, after: () => { res.resumeBg(L); }, seo: () => go("seo") });
+    runExport(P, Ps => { const P = Ps, L = Ps.look, plan = quizPlan(Ps); return { plan, draw: async (c, tt) => { if (L.bg === "own") await res.seekBg(L, tt); drawQuiz(c, tt, P, plan, res); }, prepare: async () => { await loadFont(L.font); await prepareQuiz(P, res); }, audio: () => renderWav(plan.total, (ctx2, t1, out) => scheduleQuiz(ctx2, P, plan, t1, out), document.documentElement.classList.contains("mobile") ? 24000 : undefined, document.documentElement.classList.contains("mobile") ? 1 : 2) }; }, { save, after: () => { res.resumeBg(L); }, seo: () => go("seo") });
   }
   ex.onclick = e => {
     const q = e.target.closest("#mQ button"); if (q) { P.export.quality = q.dataset.v; save(); paintTop(); }
