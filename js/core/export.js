@@ -333,7 +333,7 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
     const pref = r.hw === "prefer-software" ? t("protsessor afzal ko'rilgan") : r.hw === "prefer-hardware" ? t("videokarta afzal ko'rilgan") : t("kodlovchi avtomatik");
     step.textContent = `${r.w}×${r.h} · ${r.fps} FPS · ${pref}` + (r.check?.duration ? ` · ${r.check.duration.toFixed(1)} s` : "");
     if (MOBILE()) {   // iOS brauzeri Galereyaga bevosita yozolmaydi; foydalanuvchi Share varag'idan saqlaydi
-      const info = turon.export.info?.(r.target), preview = dock.querySelector(".rd-prev");
+      const preview = dock.querySelector(".rd-prev");
       if (preview) {
         const video = document.createElement("video");
         video.className = "rd-preview-video";
@@ -343,10 +343,11 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
         video.src = r.target;
         preview.replaceChildren(video);
       }
-      const size = info?.size ? ` · ${(info.size / 1024 / 1024).toFixed(1)} MB` : "";
-      const note = dock.querySelector(".rd-note");
-      if (note) note.textContent = `${info?.name || P.name || "Video"} · ${r.seconds.toFixed(1)} s${size}`;
-      step.textContent = t("Galereyaga saqlashni bosing, keyin iPhone oynasidan «Videoni saqlash»ni tanlang");
+      const readyTitle = document.createElement("h2");
+      readyTitle.className = "rd-ready-title";
+      readyTitle.textContent = t("Video tayyor");
+      dock.querySelector(".rd-big")?.prepend(readyTitle);
+      step.textContent = "";
       dock.querySelector(".rd-act").innerHTML = `<button class="btn sm gold" data-rd="share">${t("Galereyaga saqlash")}</button>${seo ? `<button class="btn sm" data-rd="seo">SEO</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
     } else
     dock.querySelector(".rd-act").innerHTML = `<button class="btn sm ghost" data-rd="show">${t("Papkada ko'rsatish")}</button>${seo ? `<button class="btn sm gold" data-rd="seo">${t("SEO'ga o'tish")}</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
