@@ -17,14 +17,6 @@ function unb64(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (le
 const safeId = id => /^[a-z0-9-]{8,64}$/i.test(id || "") ? id : null;
 const safeName = n => String(n).replace(/[^\w.\-]+/g, "_").slice(0, 60);
 const uniq = name => { const i = name.lastIndexOf("."), ext = i > 0 ? name.slice(i) : "", base = i > 0 ? name.slice(0, i) : name; return `${base}-${Date.now().toString(36)}${Math.random().toString(16).slice(2, 6)}${ext}`; };
-const mp4Name = name => {
-  let n = safeName(String(name || "turon-video").replace(/\.[^.]+$/, "")).replace(/[._-]+$/, "");
-  return `${n || "turon-video"}.mp4`;
-};
-const mp4Blob = blob => {
-  if (!(blob instanceof Blob) || blob.size < 1000) return null;
-  return blob.type === "video/mp4" ? blob : new Blob([blob], { type: "video/mp4" });
-};
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const noop = () => () => {};
@@ -449,31 +441,13 @@ async function shareExportedVideo(urlOrName) {
   const entry = exportedBlobs.get(urlOrName) || [...exportedBlobs.values()].pop();
   if (!entry) return "error";
   try {
-    const blob = mp4Blob(entry.blob);
-    if (!blob) return "error";
-    const name = mp4Name(entry.name);
-    const file = new File([blob], name, { type: "video/mp4", lastModified: Date.now() });
-    if (typeof navigator.share !== "function") {
-      downloadBlob(blob, name);
-      return "downloaded:share-unavailable";
-    }
-    const filesSupported = typeof navigator.canShare === "function"
-      ? navigator.canShare({ files: [file] })
-      : null;
-    try {
-      await navigator.share({ files: [file] });
-      return "shared";
-    } catch (er) {
-      if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled";
-      downloadBlob(blob, name);
-      return `downloaded:${er?.name || "share-error"}${filesSupported === false ? ":files-unsupported" : ""}`;
+    const file = new File([entry.blob], entry.name, { type: "video/mp4" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ title: "Turon Gold video", files: [file] }); return "shared"; }
+      catch (er) { if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled"; }
     }
   } catch (er) {
     if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled";
-    const fallbackBlob = mp4Blob(entry.blob);
-    if (!fallbackBlob) return "error";
-    downloadBlob(fallbackBlob, mp4Name(entry.name));
-    return `downloaded:${er?.name || "file-error"}`;
   }
 }
 
@@ -777,7 +751,7 @@ window.turon = {
     },
     openStream: async (name, expectedDuration) => {
       let chunks = [];
-      const outName = mp4Name(name || "turon-video");
+      const outName = uniq(safeName(name || "turon-video.mp4"));
       return {
         write(data, position) {
           if (!Number.isSafeInteger(position) || position < 0) throw new Error("MP4 yozish joyi noto'g'ri.");
@@ -821,8 +795,6 @@ window.turon = {
           if (!parts.length) throw new Error("Yakuniy MP4 fayli bo'sh.");
           const blob = new Blob(parts, { type: "video/mp4" });
           if (blob.size < 1000) throw new Error("Yakuniy MP4 fayli to'liq yozilmadi.");
-          const signature = new TextDecoder().decode(await blob.slice(4, 8).arrayBuffer());
-          if (signature !== "ftyp") throw new Error("Yakuniy fayl haqiqiy MP4 formatida emas.");
           const duration = await readVideoDuration(blob, Number(expectedDuration));
           chunks = [];
           const u = URL.createObjectURL(blob);
