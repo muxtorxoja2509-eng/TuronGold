@@ -298,7 +298,7 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
   }
   document.body.appendChild(dock); JOB = { ctrl, dock };
   const step = dock.querySelector(".rd-step"), bar = dock.querySelector(".progress i"), pb = dock.querySelector(".progress");
-  const shareText = st => st === "shared" ? t("Ulashildi ✓") : st === "cancelled" ? t("Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.") : st === "error" ? t("Ulashishda xato — qayta urinib ko'ring.") : "";
+  const shareText = st => st === "shared" ? t("Ulashildi ✓") : st === "downloaded" ? t("Faylni saqlash oynasi ochildi — Videoni saqlang.") : st === "cancelled" ? t("Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.") : st === "error" ? t("Ulashishda xato — qayta urinib ko'ring.") : "";
   dock.onclick = e => { const b = e.target.closest("[data-rd]"); if (!b) return; const k = b.dataset.rd;
     if (k === "stop") { ctrl.abort(); b.disabled = true; step.textContent = t("To'xtatilmoqda…"); }
     if (k === "min") dock.classList.toggle("mini"); if (k === "x") dock.remove();
@@ -338,8 +338,8 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
       const size = info?.size ? ` · ${(info.size / 1024 / 1024).toFixed(1)} MB` : "";
       const note = dock.querySelector(".rd-note");
       if (note) note.textContent = `${info?.name || P.name || "Video"} · ${r.seconds.toFixed(1)} s${size}`;
-      step.textContent = t("Galereyaga saqlashni bosing, keyin iPhone oynasidan «Videoni saqlash»ni tanlang");
-      dock.querySelector(".rd-act").innerHTML = `<button class="btn sm gold" data-rd="share">${t("Galereyaga saqlash")}</button>${seo ? `<button class="btn sm" data-rd="seo">SEO</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
+      step.textContent = t("Saqlash / Ulashish tugmasini bosing, iPhone oynasidan «Videoni saqlash»ni tanlang");
+      dock.querySelector(".rd-act").innerHTML = `<button class="btn sm gold" data-rd="share">${t("Saqlash / Ulashish")}</button>${seo ? `<button class="btn sm" data-rd="seo">SEO</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
     } else
     dock.querySelector(".rd-act").innerHTML = `<button class="btn sm ghost" data-rd="show">${t("Papkada ko'rsatish")}</button>${seo ? `<button class="btn sm gold" data-rd="seo">${t("SEO'ga o'tish")}</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
   } catch (er) {
