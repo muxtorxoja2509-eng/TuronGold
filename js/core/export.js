@@ -168,7 +168,7 @@ export async function exportVideo(P, { onProgress, signal, eng }) {
       if (a) { wav = wavReader(a); au = await pickAudio(wav.rate, wav.ch); if (!au) throw new Error("Bu telefon ovozni MP4 ga yoza olmadi."); }
     }
     // Video xotirada yig'ilmaydi: telefonda fragmentli MP4 faylga, kompyuterda bo'laklar vaqtinchalik faylga yoziladi
-    stream = MOBILE() ? await turon.export.openStream(target, plan.total) : await diskStream(target);
+    stream = MOBILE() ? await turon.export.openStream(target) : await diskStream(target);
     check();
     const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.StreamTarget({ onData: (data, position) => stream.write(data, position), chunked: true, chunkSize: (MOBILE() ? 4 : 8) * 1024 * 1024 }),
       video: { codec: "avc", width: w, height: h, frameRate: fps },
@@ -300,10 +300,8 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
   const step = dock.querySelector(".rd-step"), bar = dock.querySelector(".progress i"), pb = dock.querySelector(".progress");
   const shareText = st => {
     if (st === "shared") return t("Ulashildi ✓");
-    if (typeof st === "string" && st.startsWith("downloaded:")) return `${t("MP4 video yuklandi, lekin ulashish oynasi ochilmadi.")} (${st.slice("downloaded:".length)})`;
     if (st === "downloaded") return t("MP4 video yuklab olindi ✓");
     if (st === "cancelled") return t("Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.");
-    if (st === "error") return t("Ulashishda xato — qayta urinib ko'ring.");
     return "";
   };
   dock.onclick = e => { const b = e.target.closest("[data-rd]"); if (!b) return; const k = b.dataset.rd;
