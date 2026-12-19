@@ -113,6 +113,7 @@ Galereyaga saqlash|Сохранить в галерею|Save to gallery||||
 Galereyaga saqlandi ✓|Сохранено в галерею ✓|Saved to gallery ✓||||
 Ilova ichiga saqlandi (Galereyaga saqlanmadi)|Сохранено в приложении (не в галерее)|Saved inside the app (not in gallery)||||
 Ulashildi ✓|Отправлено ✓|Shared ✓||||
+MP4 video yuklab olindi ✓|Видео MP4 скачано ✓|MP4 video downloaded ✓||||
 Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.|Отправка отменена — видео готово, можно отправить снова.|Sharing cancelled — the video is ready; you can share it again.||||
 Ulashishda xato — qayta urinib ko'ring.|Ошибка отправки — попробуйте снова.|Sharing failed — try again.||||
 Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang|Готово — выберите «Сохранить видео» в меню «Поделиться»|Ready — choose “Save Video” from the Share menu||||
