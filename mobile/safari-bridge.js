@@ -720,12 +720,18 @@ window.turon = {
     },
     openStream: async name => {
       let chunks = [];
+      let nextPosition = 0;
       const outName = uniq(mp4Name(name));
       return {
         write(data, position) {
           if (!Number.isSafeInteger(position) || position < 0) throw new Error("MP4 yozish joyi noto'g'ri.");
           const end = position + data.byteLength;
           if (!Number.isSafeInteger(end)) throw new Error("MP4 fayl hajmi chegaradan oshdi.");
+          if (position === nextPosition) {
+            chunks.push({ position, data: data.slice() });
+            nextPosition = end;
+            return;
+          }
           const next = [];
           let inserted = false;
           for (const part of chunks) {
@@ -752,7 +758,7 @@ window.turon = {
           if (!inserted) next.push({ position, data: data.slice() });
           chunks = next.sort((a, b) => a.position - b.position);
         },
-        backlog: () => 0,
+        backlog: () => chunks.reduce((n, chunk) => n + chunk.data.byteLength, 0),
         async close() {
           const blob = new Blob(chunks.map(chunk => chunk.data), { type: "video/mp4" });
           chunks = [];
