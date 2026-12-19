@@ -138,7 +138,11 @@ async function diskStream(target) {
 }
 
 // eng: { plan:{total}, draw(canvas,t) (async bo'lishi mumkin), prepare(onStep), audio() → WAV ArrayBuffer }
-const yieldUI = () => new Promise(r => { const ch = new MessageChannel(); ch.port1.onmessage = () => r(); ch.port2.postMessage(0); });   // setTimeout'dan tezroq
+const yieldUI = () => new Promise(r => {
+  const ch = new MessageChannel();
+  ch.port1.onmessage = () => { ch.port1.close(); ch.port2.close(); r(); };
+  ch.port2.postMessage(0);
+});   // setTimeout'dan tezroq
 const abortErr = () => new DOMException("Bekor qilindi", "AbortError");
 // Telefonda ovoz butun xotirada yig'iladi — shu uzunlikdan oshsa eksport boshlanmasdan oldin ogohlantiriladi
 export const MOBILE_MAX_SECONDS = 20 * 60;

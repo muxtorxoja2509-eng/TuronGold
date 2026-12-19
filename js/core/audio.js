@@ -44,7 +44,10 @@ export function wavFrom(buf, seconds) {
 }
 // Eksport uchun: jadvalni OfflineAudioContext'da yozib WAV qaytarish
 export async function renderWav(total, scheduleFn, rate = total > 15 * 60 ? 32000 : 48000) {
-  const oc = new OfflineAudioContext(2, Math.ceil(total * rate) + rate, rate);
+  const mobile = window.turon?.platform === "mobile";
+  if (mobile) rate = 24000;
+  const channels = mobile ? 1 : 2;
+  const oc = new OfflineAudioContext(channels, Math.ceil(total * rate) + rate, rate);
   await scheduleFn(oc, 0, oc.destination);
   return wavFrom(await oc.startRendering(), total);
 }
