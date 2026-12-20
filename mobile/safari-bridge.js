@@ -3,7 +3,7 @@
 // loyihalar va media IndexedDB'da saqlanadi, tayyor MP4 video Ulashish (Photos / Files / Telegram) orqali yuklanadi.
 import { models } from "../js/data.js";
 
-const VERSION = window.TURON_VERSION || "3.1.11";
+const VERSION = window.TURON_VERSION || "3.1.12";
 const PLATFORM = "ios";
 const RELEASES = "https://github.com/hamroz-2003/turon-gold-releases/releases";
 

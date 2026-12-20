@@ -110,6 +110,7 @@ SEO'ga o'tish|Перейти к SEO|Go to SEO||||
 Ulashish|Поделиться|Share||||
 Saqlash / Ulashish|Сохранить / Поделиться|Save / Share||||
 Galereyaga saqlash|Сохранить в галерею|Save to gallery||||
+Saqlash uchun ulashish|Поделиться для сохранения|Share to save||||
 Galereyaga saqlandi ✓|Сохранено в галерею ✓|Saved to gallery ✓||||
 Ilova ichiga saqlandi (Galereyaga saqlanmadi)|Сохранено в приложении (не в галерее)|Saved inside the app (not in gallery)||||
 Ulashildi ✓|Отправлено ✓|Shared ✓||||
@@ -119,7 +120,7 @@ Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang|Готово — вы�
 Render tugagach videoni ko'rib, Ulashish orqali Galereyaga saqlang.|После рендера просмотрите видео и сохраните в галерею через «Поделиться».|Preview the finished video, then save it to Photos from Share.||||
 Video tayyor|Видео готово|Video ready||||
 Ko'rib chiqing, so'ng Ulashish tugmasini bosing|Просмотрите видео, затем нажмите «Поделиться»|Preview the video, then tap Share||||
-Galereyaga saqlashni bosing, keyin iPhone oynasidan «Videoni saqlash»ni tanlang|Нажмите «Сохранить в галерею», затем выберите «Сохранить видео» в меню iPhone|Tap Save to Gallery, then choose Save Video in the iPhone share sheet||||
+Ulashish oynasida «Videoni saqlash»ni tanlang (Save Video)|В меню «Поделиться» выберите «Сохранить видео»|Choose “Save Video” in the iPhone share sheet||||
 videokarta afzal ko'rilgan|предпочтена видеокарта|GPU preferred||||
 protsessor afzal ko'rilgan|предпочтён процессор|CPU preferred||||
 Tiklash|Восстановить|Restore||||
