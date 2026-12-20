@@ -290,12 +290,12 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
   }
   document.body.appendChild(dock); JOB = { ctrl, dock };
   const step = dock.querySelector(".rd-step"), bar = dock.querySelector(".progress i"), pb = dock.querySelector(".progress");
-  const shareText = st => st === "shared" ? t("Ulashildi ✓") : st === "cancelled" ? t("Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.") : st === "error" ? t("Ulashishda xato — qayta urinib ko'ring.") : "";
+  const shareText = st => st === "shared" ? t("Ulashildi ✓") : st === "cancelled" ? t("Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.") : st === "error" ? t("Ulashish oynasi ochilmadi. Sahifani Safari'da ochib, yana bosing.") : "";
   dock.onclick = e => { const b = e.target.closest("[data-rd]"); if (!b) return; const k = b.dataset.rd;
     if (k === "stop") { ctrl.abort(); b.disabled = true; step.textContent = t("To'xtatilmoqda…"); }
     if (k === "min") dock.classList.toggle("mini"); if (k === "x") dock.remove();
     if (k === "show" && dock._r) turon.shell.show(dock._r.target); if (k === "seo") { dock.remove(); seo?.(); }
-    if (k === "share" && dock._r) { b.disabled = true; Promise.resolve(turon.export.share?.(dock._r.target)).then(st => { b.disabled = false; const m = shareText(st); if (m) step.textContent = m; }); }
+    if (k === "share" && dock._r) { b.disabled = true; Promise.resolve(turon.export.share?.(dock._r.target)).then(st => { b.disabled = false; const m = shareText(st); if (m) step.textContent = m; }, () => { b.disabled = false; step.textContent = shareText("error"); }); }
     if (k === "gal" && dock._r) { b.disabled = true; turon.export.saveToGallery?.(dock._r.target).then(ok => { b.disabled = false; step.textContent = ok ? t("Galereyaga saqlandi ✓") : t("Galereyaga saqlab bo'lmadi — fayl ilova ichida. «Ulashish» → «Saqlash» ni tanlang."); }); } };
   try {
     const onProgress = (st, p) => { if (ctrl.signal.aborted) return; step.textContent = t(st); const v = Math.round(Math.min(p, .99) * 100); bar.style.width = v + "%"; pb.setAttribute("aria-valuenow", v); dock.style.setProperty("--p", p); const pc = dock.querySelector(".rd-pct"); if (pc) pc.textContent = v + "%"; };

@@ -3,7 +3,7 @@
 // loyihalar va media IndexedDB'da saqlanadi, tayyor MP4 video Ulashish (Photos / Files / Telegram) orqali yuklanadi.
 import { models } from "../js/data.js";
 
-const VERSION = window.TURON_VERSION || "2.1.6";
+const VERSION = window.TURON_VERSION || "3.1.11";
 const PLATFORM = "ios";
 const RELEASES = "https://github.com/hamroz-2003/turon-gold-releases/releases";
 
@@ -434,20 +434,23 @@ function readVideoDuration(blob, expectedDuration) {
 async function shareExportedVideo(urlOrName) {
   const entry = exportedBlobs.get(urlOrName) || [...exportedBlobs.values()].pop();
   if (!entry) return "error";
-  try {
-    const blob = mp4Blob(entry.blob);
-    if (!blob) return "error";
-    const name = mp4Name(entry.name);
-    const file = new File([blob], name, { type: "video/mp4", lastModified: Date.now() });
-    if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ title: "Turon Gold video", files: [file] }); return "shared"; }
-      catch (er) { if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled"; }
+  const blob = mp4Blob(entry.blob);
+  if (!blob) return "error";
+  if (typeof navigator.share === "function") {
+    const file = new File([blob], mp4Name(entry.name), { type: "video/mp4", lastModified: Date.now() });
+    try {
+      await navigator.share({ title: "Turon Gold video", files: [file] });
+      return "shared";
+    } catch (er) {
+      if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled";
+      return "error";
     }
-  } catch (er) {
-    if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled";
   }
-  downloadBlob(entry.blob, entry.name);
-  return "shared";
+  if (PLATFORM !== "ios") {
+    downloadBlob(blob, entry.name);
+    return "shared";
+  }
+  return "error";
 }
 
 /* ---------------- window.turon ---------------- */
