@@ -116,6 +116,10 @@ Ilova ichiga saqlandi (Galereyaga saqlanmadi)|Сохранено в прилож
 Ulashildi ✓|Отправлено ✓|Shared ✓||||
 Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.|Отправка отменена — видео готово, можно отправить снова.|Sharing cancelled — the video is ready; you can share it again.||||
 Ulashishda xato — qayta urinib ko'ring.|Ошибка отправки — попробуйте снова.|Sharing failed — try again.||||
+Ulashish yakunlandi. Galereyani tekshiring.|Отправка завершена. Проверьте галерею.|Sharing finished. Check your photo library.||||
+Ulashish bekor qilindi yoki ochilmadi. «MP4 yuklab olish» orqali saqlashingiz mumkin.|Отправка отменена или не открылась. Можно скачать MP4.|Sharing was cancelled or could not open. You can download the MP4.||||
+MP4 yuklab olish|Скачать MP4|Download MP4||||
+Safari yuklamalaridan videoni Files ilovasida oching, so'ng Ulashish → Videoni saqlash ni tanlang.|Откройте видео из загрузок Safari в приложении «Файлы», затем выберите «Поделиться» → «Сохранить видео».|Open the video from Safari Downloads in Files, then choose Share → Save Video.||||
 Fayl yuklab olindi. Faylni bosib «Videoni saqlash»ni tanlang.|Файл скачан. Нажмите на файл и выберите «Сохранить видео».|The file was downloaded. Open it and choose “Save Video”.||||
 Bu Safari versiyasi videoni to'g'ridan-to'g'ri ulashishni qo'llamaydi. Safari'ni yangilang yoki PWA'ni qayta oching.|Эта версия Safari не поддерживает прямую отправку видео. Обновите Safari или снова откройте PWA.|This Safari version cannot share the video directly. Update Safari or reopen the PWA.||||
 Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang|Готово — выберите «Сохранить видео» в меню «Поделиться»|Ready — choose “Save Video” from the Share menu||||

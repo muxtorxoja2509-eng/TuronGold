@@ -290,7 +290,14 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
   }
   document.body.appendChild(dock); JOB = { ctrl, dock };
   const step = dock.querySelector(".rd-step"), bar = dock.querySelector(".progress i"), pb = dock.querySelector(".progress");
-  const shareText = st => st === "shared" ? t("Ulashildi ✓") : st === "cancelled" ? t("Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.") : st === "downloaded" ? t("Fayl yuklab olindi. Faylni bosib «Videoni saqlash»ni tanlang.") : st === "unsupported" ? t("Bu Safari versiyasi videoni to'g'ridan-to'g'ri ulashishni qo'llamaydi. Safari'ni yangilang yoki PWA'ni qayta oching.") : st === "error" ? t("Ulashish oynasi ochilmadi. Sahifani Safari'da ochib, yana bosing.") : "";
+  const shareText = st => {
+    if (st === "shared") return t("Ulashish yakunlandi. Galereyani tekshiring.");
+    if (["cancelled", "unsupported", "error"].includes(st)) {
+      if (turon.safari) return t("Ulashish bekor qilindi yoki ochilmadi. «MP4 yuklab olish» orqali saqlashingiz mumkin.");
+      return st === "cancelled" ? t("Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.") : t("Ulashishda xato — qayta urinib ko'ring.");
+    }
+    return "";
+  };
   dock.onclick = e => { const b = e.target.closest("[data-rd]"); if (!b) return; const k = b.dataset.rd;
     if (k === "stop") { ctrl.abort(); b.disabled = true; step.textContent = t("To'xtatilmoqda…"); }
     if (k === "min") dock.classList.toggle("mini"); if (k === "x") dock.remove();
@@ -332,6 +339,15 @@ export async function runExport(P, eng, { after, seo, save } = {}) {
       if (note) note.textContent = `${info?.name || P.name || "Video"} · ${r.seconds.toFixed(1)} s${size}`;
       step.textContent = t("Ulashish oynasida «Videoni saqlash»ni tanlang (Save Video)");
       dock.querySelector(".rd-act").innerHTML = `<button class="btn sm gold" data-rd="share">${t("Saqlash uchun ulashish")}</button>${seo ? `<button class="btn sm" data-rd="seo">SEO</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
+      if (turon.safari && info?.name) {
+        const link = document.createElement("a");
+        link.className = "btn sm";
+        link.href = r.target;
+        link.download = info.name;
+        link.textContent = t("MP4 yuklab olish");
+        link.addEventListener("click", () => { step.textContent = t("Safari yuklamalaridan videoni Files ilovasida oching, so'ng Ulashish → Videoni saqlash ni tanlang."); });
+        dock.querySelector(".rd-act").insertBefore(link, dock.querySelector('[data-rd="share"]').nextSibling);
+      }
     } else
     dock.querySelector(".rd-act").innerHTML = `<button class="btn sm ghost" data-rd="show">${t("Papkada ko'rsatish")}</button>${seo ? `<button class="btn sm gold" data-rd="seo">${t("SEO'ga o'tish")}</button>` : ""}<button class="icon-btn sm" data-rd="x" title="${t("Yopish")}" aria-label="${t("Yopish")}">×</button>`;
   } catch (er) {
