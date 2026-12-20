@@ -3,7 +3,7 @@
 // loyihalar va media IndexedDB'da saqlanadi, tayyor MP4 video Ulashish (Photos / Files / Telegram) orqali yuklanadi.
 import { models } from "../js/data.js";
 
-const VERSION = window.TURON_VERSION || "3.1.12";
+const VERSION = window.TURON_VERSION || "3.1.13";
 const PLATFORM = "ios";
 const RELEASES = "https://github.com/hamroz-2003/turon-gold-releases/releases";
 
@@ -438,11 +438,19 @@ async function shareExportedVideo(urlOrName) {
   if (!blob) return "error";
   if (typeof navigator.share === "function") {
     const file = new File([blob], mp4Name(entry.name), { type: "video/mp4", lastModified: Date.now() });
+    if (typeof navigator.canShare === "function") {
+      try {
+        if (!navigator.canShare({ files: [file] })) return "unsupported";
+      } catch {
+        return "unsupported";
+      }
+    }
     try {
       await navigator.share({ title: "Turon Gold video", files: [file] });
       return "shared";
     } catch (er) {
       if (/Abort/i.test(er?.name || er?.message || "")) return "cancelled";
+      if (/NotAllowed|NotSupported|InvalidState|TypeError/i.test(er?.name || er?.message || "")) return "unsupported";
       return "error";
     }
   }
@@ -450,7 +458,8 @@ async function shareExportedVideo(urlOrName) {
     downloadBlob(blob, entry.name);
     return "shared";
   }
-  return "error";
+  downloadBlob(blob, mp4Name(entry.name));
+  return "downloaded";
 }
 
 /* ---------------- window.turon ---------------- */
@@ -805,7 +814,10 @@ window.turon = {
         abort() { chunks = []; }
       };
     },
-    saveToGallery: async () => false,
+    saveToGallery: async url => {
+      const status = await shareExportedVideo(url);
+      return status === "shared";
+    },
     share: shareExportedVideo
   },
   shell: { open: openUrl, openApp: openUrl, show: async u => shareExportedVideo(u) },

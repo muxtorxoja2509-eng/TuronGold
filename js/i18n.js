@@ -116,6 +116,8 @@ Ilova ichiga saqlandi (Galereyaga saqlanmadi)|Сохранено в прилож
 Ulashildi ✓|Отправлено ✓|Shared ✓||||
 Ulashish bekor qilindi — video tayyor, qayta ulashishingiz mumkin.|Отправка отменена — видео готово, можно отправить снова.|Sharing cancelled — the video is ready; you can share it again.||||
 Ulashishda xato — qayta urinib ko'ring.|Ошибка отправки — попробуйте снова.|Sharing failed — try again.||||
+Fayl yuklab olindi. Faylni bosib «Videoni saqlash»ni tanlang.|Файл скачан. Нажмите на файл и выберите «Сохранить видео».|The file was downloaded. Open it and choose “Save Video”.||||
+Bu Safari versiyasi videoni to'g'ridan-to'g'ri ulashishni qo'llamaydi. Safari'ni yangilang yoki PWA'ni qayta oching.|Эта версия Safari не поддерживает прямую отправку видео. Обновите Safari или снова откройте PWA.|This Safari version cannot share the video directly. Update Safari or reopen the PWA.||||
 Tayyor — Ulashish orqali «Videoni saqlash» ni tanlang|Готово — выберите «Сохранить видео» в меню «Поделиться»|Ready — choose “Save Video” from the Share menu||||
 Render tugagach videoni ko'rib, Ulashish orqali Galereyaga saqlang.|После рендера просмотрите видео и сохраните в галерею через «Поделиться».|Preview the finished video, then save it to Photos from Share.||||
 Video tayyor|Видео готово|Video ready||||
